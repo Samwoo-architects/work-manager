@@ -13,7 +13,6 @@
       background-color: #f3f6f8;
       color: #1f2937;
     }
-    /* 공정 타임라인 가로 스크롤바 커스터마이징 */
     .timeline-scroll::-webkit-scrollbar {
       height: 8px;
     }
@@ -54,12 +53,8 @@
         </nav>
       </div>
 
-      <!-- 우측 유틸리티 -->
+      <!-- 우측 유틸리티 (이용 신청, 체험용 제거) -->
       <div class="flex items-center gap-3 shrink-0">
-        <button onclick="alert('이용 신청 화면은 추후 연결됩니다.')" class="bg-[#e84a45] hover:bg-[#d63e39] text-white text-[13px] font-semibold px-4 py-1.5 rounded-full transition whitespace-nowrap">
-          이용 신청
-        </button>
-
         <div class="relative hidden sm:flex items-center">
           <input id="top-search" type="text" placeholder="검색어를 입력하세요"
             onkeydown="if(event.key==='Enter') runSearch(this.value)"
@@ -71,10 +66,6 @@
             </svg>
           </button>
         </div>
-
-        <button onclick="alert('현재 체험용 샘플 데이터로 표시 중입니다.')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold px-3.5 py-1.5 rounded-full transition whitespace-nowrap">
-          체험용
-        </button>
 
         <!-- 캘린더 아이콘 -->
         <button onclick="openCategory('일정 캘린더')" title="캘린더" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition">
@@ -90,7 +81,6 @@
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
-          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full"></span>
         </button>
 
         <!-- 전원(로그아웃) 아이콘 -->
@@ -123,7 +113,7 @@
     <!-- 상단 3단 카드 -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
-      <!-- 1. 프로젝트 현황 -->
+      <!-- 1. 프로젝트 현황 (건수 0건 초기화) -->
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-[17px] font-extrabold text-slate-900">프로젝트 현황</h2>
@@ -141,20 +131,20 @@
         <div class="bg-[#f4f7fb] rounded-lg px-4 py-7 flex-1 flex items-center justify-around">
           <div class="text-center flex-1 border-r border-slate-200">
             <div class="text-[13px] text-slate-500 font-medium mb-1">누적</div>
-            <div class="text-[16px] font-extrabold text-slate-900">11<span class="text-[12px] font-semibold ml-0.5">건</span></div>
+            <div class="text-[16px] font-extrabold text-slate-900">0<span class="text-[12px] font-semibold ml-0.5">건</span></div>
           </div>
           <div class="text-center flex-1 border-r border-slate-200">
             <div class="text-[13px] text-slate-500 font-medium mb-1">2025년</div>
-            <div class="text-[16px] font-extrabold text-slate-900">1<span class="text-[12px] font-semibold ml-0.5">건</span></div>
+            <div class="text-[16px] font-extrabold text-slate-900">0<span class="text-[12px] font-semibold ml-0.5">건</span></div>
           </div>
           <div class="text-center flex-1">
             <div class="text-[13px] text-slate-500 font-medium mb-1">2026년</div>
-            <div class="text-[16px] font-extrabold text-slate-900">10<span class="text-[12px] font-semibold ml-0.5">건</span></div>
+            <div class="text-[16px] font-extrabold text-slate-900">0<span class="text-[12px] font-semibold ml-0.5">건</span></div>
           </div>
         </div>
       </div>
 
-      <!-- 2. 업무게시판 -->
+      <!-- 2. 업무게시판 (비움) -->
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <h2 class="text-[17px] font-extrabold text-slate-900">업무게시판</h2>
@@ -162,10 +152,10 @@
             더보기
           </button>
         </div>
-        <ul id="work-board-list" class="divide-y divide-slate-100 text-[13px] flex-1"></ul>
+        <ul id="work-board-list" class="divide-y divide-slate-100 text-[13px] flex-1 flex flex-col justify-center"></ul>
       </div>
 
-      <!-- 3. 사내공지게시판 -->
+      <!-- 3. 사내공지게시판 (비움) -->
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <h2 class="text-[17px] font-extrabold text-slate-900">사내공지게시판</h2>
@@ -173,7 +163,7 @@
             더보기
           </button>
         </div>
-        <ul id="notice-board-list" class="divide-y divide-slate-100 text-[13px] flex-1"></ul>
+        <ul id="notice-board-list" class="divide-y divide-slate-100 text-[13px] flex-1 flex flex-col justify-center"></ul>
       </div>
 
     </section>
@@ -197,10 +187,10 @@
       </div>
 
       <div class="timeline-scroll overflow-x-auto pb-4">
-        <div class="relative min-w-[1480px] px-4 pt-2 pb-2">
-          <!-- 그라데이션 연결선 -->
-          <div class="absolute left-6 right-6 top-[48px] h-[3px] rounded-full"
-            style="background: linear-gradient(90deg, #f59e0b 0%, #f97316 25%, #ef4444 55%, #dc2626 100%);"></div>
+        <div class="relative min-w-[1200px] px-4 pt-2 pb-2">
+          <!-- 그라데이션 연결선: pt-2(8px) + 텍스트높이(24px) + 원중심(9px) = 41px (선두께 3px 보정 -> top-[39.5px]) -->
+          <div class="absolute left-12 right-12 top-[39.5px] h-[3px] rounded-full"
+            style="background: linear-gradient(90deg, #f59e0b 0%, #f97316 25%, #ef4444 60%, #dc2626 100%);"></div>
 
           <!-- 단계 노드들 -->
           <div id="process-timeline" class="relative flex items-start justify-between"></div>
@@ -215,7 +205,7 @@
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
         </svg>
         <h2 class="text-[17px] font-extrabold text-slate-900">
-          관심 프로젝트 (<span id="favorite-count">4</span>)
+          관심 프로젝트 (<span id="favorite-count">0</span>)
         </h2>
         <span id="filter-label" class="text-[12px] text-slate-500 ml-2"></span>
       </div>
@@ -244,101 +234,40 @@
   </main>
 
   <script>
-    // 1. 샘플 데이터 (추후 Supabase 연동으로 교체 가능)
-    const workBoardItems = [
-      { id: 1, title: "연말 프로젝트 정산 및 매출 마감 일정 안내", date: "2026-12-03" },
-      { id: 2, title: "프로젝트별 도면 파일 관리 규칙", date: "2026-11-12" },
-      { id: 3, title: "설계 변경(허가사항 변경) 처리 방법", date: "2026-10-22" },
-      { id: 4, title: "건축물대장 생성 및 등록 절차", date: "2026-10-08" }
-    ];
+    // 1. 초기화된 빈 데이터 배열
+    const workBoardItems = [];
+    const noticeBoardItems = [];
 
-    const noticeBoardItems = [
-      { id: 1, title: "2027년 연차 사용 계획 제출 안내", date: "2026-12-10" },
-      { id: 2, title: "4분기 워크숍 일정 공지", date: "2026-10-30" },
-      { id: 3, title: "추석 연휴 근무 및 비상연락망 안내", date: "2026-09-21" },
-      { id: 4, title: "사무실 보안점검 및 출입카드 갱신 안내", date: "2026-08-14" }
-    ];
-
+    // 수정된 주요 공정 단계 (건수 모두 0건)
     const processStages = [
-      { name: "영업중", count: 1 },
-      { name: "설계공모", count: 1 },
-      { name: "계약중", count: 2 },
-      { name: "기본설계중", count: 3 },
-      { name: "허가접수/협의중", count: 2 },
-      { name: "허가완료/청구중", count: 2 },
-      { name: "허가사항변경", count: 1 },
-      { name: "실시설계도서작성중", count: 3 },
-      { name: "착공신고접수/협의중", count: 3 },
-      { name: "착공신고완료", count: 1 },
-      { name: "공사/감리중", count: 3 },
-      { name: "사용승인준비중", count: 2 },
-      { name: "사용승인완료/청구중", count: 2 },
-      { name: "건축물대장생성중", count: 2 },
-      { name: "착공신고전대기", count: 1 }
+      { name: "문의", count: 0 },
+      { name: "설계공모", count: 0 },
+      { name: "계약", count: 0 },
+      { name: "기본설계", count: 0 },
+      { name: "실시설계", count: 0 },
+      { name: "허가접수/협의중", count: 0 },
+      { name: "허가완료", count: 0 },
+      { name: "착공신고접수/협의중", count: 0 },
+      { name: "착공신고완료", count: 0 },
+      { name: "공사/감리", count: 0 },
+      { name: "사용승인준비", count: 0 },
+      { name: "사용승인완료", count: 0 }
     ];
 
-    const favoriteProjects = [
-      {
-        code: "2026-0003",
-        name: "[제주시 한림읍 협재리 555번지 제1종근린생활시설 신축공사]",
-        hasImg: false,
-        use: "제1종 근린생활시설 - 소매점(카페)",
-        address: "제주특별자치도 제주시 한림읍 협재리 555",
-        client: "건축주_03",
-        designMain: "승○○ 실장",
-        designSub: "",
-        supMain: "",
-        supSub: "",
-        status: "허가접수/협의중"
-      },
-      {
-        code: "2024-0021",
-        name: "샘플3-[용담이동 2300번지 근린생활시설 신축공사]",
-        hasImg: true,
-        use: "",
-        address: "",
-        client: "건축주_16",
-        designMain: "김○○ 건축사",
-        designSub: "",
-        supMain: "",
-        supSub: "",
-        status: "계약중"
-      },
-      {
-        code: "2024-0004",
-        name: "샘플15-[삼달리 C씨 단독주택 신축공사]",
-        hasImg: true,
-        use: "단독주택 - 단독주택",
-        address: "제주특별자치도 서귀포시 성산읍 삼달리 38",
-        client: "건축주_14",
-        designMain: "김○○ 건축사",
-        designSub: "승○○ 실장",
-        supMain: "",
-        supSub: "",
-        status: "착공신고접수/협의중"
-      },
-      {
-        code: "2024-0003",
-        name: "샘플2-[도두일동 1800번지 다가구주택 신축공사]",
-        hasImg: true,
-        use: "단독주택 - 다가구주택(6가구)",
-        address: "제주특별자치도 제주시 도두일동 1800",
-        client: "건축주_13",
-        designMain: "김○○ 건축사",
-        designSub: "",
-        supMain: "",
-        supSub: "",
-        status: "기본설계중"
-      }
-    ];
+    const favoriteProjects = [];
 
     let activeStage = null;
     let searchKeyword = "";
 
     // 2. 게시판 렌더링
     function renderBoards() {
-      const renderList = (elId, items) => {
-        document.getElementById(elId).innerHTML = items.map(item => `
+      const renderList = (elId, items, emptyText) => {
+        const el = document.getElementById(elId);
+        if (!items.length) {
+          el.innerHTML = `<li class="py-10 text-center text-slate-400 text-[13px]">${emptyText}</li>`;
+          return;
+        }
+        el.innerHTML = items.map(item => `
           <li class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-1 rounded cursor-pointer transition"
               onclick="alert('[${item.title}] 상세 화면은 추후 제작 예정입니다.')">
             <div class="flex items-center gap-3 min-w-0">
@@ -349,21 +278,21 @@
           </li>
         `).join("");
       };
-      renderList("work-board-list", workBoardItems);
-      renderList("notice-board-list", noticeBoardItems);
+      renderList("work-board-list", workBoardItems, "등록된 게시물이 없습니다.");
+      renderList("notice-board-list", noticeBoardItems, "등록된 공지사항이 없습니다.");
     }
 
-    // 3. 주요 공정별 타임라인 렌더링
+    // 3. 주요 공정별 타임라인 렌더링 (원 중심이 그라데이션 선 중앙에 정확히 오도록 h-6 고정)
     function renderTimeline() {
       const container = document.getElementById("process-timeline");
       container.innerHTML = processStages.map(stage => {
         const isSelected = activeStage === stage.name;
         return `
-          <button onclick="filterByStage('${stage.name}')" class="flex flex-col items-center group focus:outline-none px-1.5">
-            <span class="text-[12px] font-bold mb-2 whitespace-nowrap transition ${isSelected ? 'text-blue-600' : 'text-slate-800 group-hover:text-blue-600'}">
+          <button onclick="filterByStage('${stage.name}')" class="flex flex-col items-center group focus:outline-none px-1 flex-1">
+            <span class="h-6 flex items-center justify-center text-[12px] font-bold whitespace-nowrap transition ${isSelected ? 'text-blue-600' : 'text-slate-800 group-hover:text-blue-600'}">
               ${stage.name}
             </span>
-            <span class="w-4.5 h-4.5 w-[18px] h-[18px] rounded-full border-2 bg-white transition z-10 ${isSelected ? 'border-blue-600 ring-4 ring-blue-100 scale-110' : 'border-slate-900 group-hover:border-blue-600'}"></span>
+            <span class="w-[18px] h-[18px] rounded-full border-2 bg-white transition z-10 shrink-0 ${isSelected ? 'border-blue-600 ring-4 ring-blue-100 scale-110' : 'border-slate-900 group-hover:border-blue-600'}"></span>
             <span class="text-[13px] font-extrabold mt-2 ${isSelected ? 'text-blue-600' : 'text-slate-900'}">
               ${stage.count}<span class="text-[11px] font-semibold ml-0.5">건</span>
             </span>
@@ -399,17 +328,14 @@
 
       const tbody = document.getElementById("favorite-tbody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">조건에 해당하는 프로젝트가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-slate-400">등록된 관심 프로젝트가 없습니다.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(p => `
         <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="alert('[${p.name}] 프로젝트 상세 화면은 추후 제작 예정입니다.')">
           <td class="px-4 py-3 text-center text-slate-600 whitespace-nowrap">${p.code}</td>
-          <td class="px-4 py-3 text-slate-800">
-            <span>${p.name}</span>
-            ${p.hasImg ? `<span class="inline-block ml-1 px-1 py-0.5 text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-300 rounded align-middle">IMG</span>` : ''}
-          </td>
+          <td class="px-4 py-3 text-slate-800">${p.name}</td>
           <td class="px-4 py-3 text-slate-600">${p.use}</td>
           <td class="px-4 py-3 text-slate-600">${p.address}</td>
           <td class="px-4 py-3 text-center text-slate-700 whitespace-nowrap">${p.client}</td>
@@ -422,7 +348,6 @@
       `).join("");
     }
 
-    // 인터랙션 함수
     function filterByStage(stageName) {
       activeStage = (activeStage === stageName) ? null : stageName;
       renderTimeline();
@@ -449,7 +374,6 @@
       alert(`[${name}] 카테고리 화면은 다음 단계에서 순차적으로 제작할 예정입니다.`);
     }
 
-    // 초기 실행
     renderBoards();
     renderTimeline();
     renderFavorites();
