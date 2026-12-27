@@ -148,7 +148,7 @@
         </div>
       </div>
       <div class="timeline-scroll overflow-x-auto pb-4">
-        <div class="relative min-w-[1260px] px-4 pt-2 pb-2">
+        <div class="relative min-w-[1200px] px-4 pt-2 pb-2">
           <div class="absolute left-12 right-12 top-[39.5px] h-[3px] rounded-full"
             style="background: linear-gradient(90deg, #f59e0b 0%, #f97316 25%, #ef4444 60%, #dc2626 100%);"></div>
           <div id="dash-timeline" class="relative flex items-start justify-between"></div>
@@ -228,7 +228,7 @@
 
     <section class="bg-white rounded-xl border border-slate-200 card-shadow px-5 py-4">
       <div class="timeline-scroll overflow-x-auto pb-3">
-        <div class="relative min-w-[1260px] px-4 pt-2 pb-1">
+        <div class="relative min-w-[1200px] px-4 pt-2 pb-1">
           <div class="absolute left-12 right-12 top-[39.5px] h-[3px] rounded-full"
             style="background: linear-gradient(90deg, #f59e0b 0%, #f97316 25%, #ef4444 60%, #dc2626 100%);"></div>
           <div id="pm-timeline" class="relative flex items-start justify-between"></div>
@@ -350,17 +350,22 @@
           </div>
         </div>
 
-        <!-- 설계 / 공사 / 감리 탭 + 외주용역관리 버튼 -->
+        <!-- 설계 / 공사 / 감리 탭 + 설계예정공정표 / 외주용역관리 버튼 -->
         <div class="pt-3 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex border border-slate-300 rounded overflow-hidden text-[13px] font-bold">
               <button type="button" onclick="switchRoleTab('design')" id="tab-role-design" class="px-5 py-1.5 bg-slate-800 text-white">설계</button>
               <button type="button" onclick="switchRoleTab('const')" id="tab-role-const" class="px-5 py-1.5 bg-slate-50 text-slate-600 hover:bg-slate-100">공사</button>
               <button type="button" onclick="switchRoleTab('sup')" id="tab-role-sup" class="px-5 py-1.5 bg-slate-50 text-slate-600 hover:bg-slate-100">감리</button>
             </div>
-            <button type="button" onclick="openOutsourcePage()" class="bg-black hover:bg-slate-800 text-white text-[12px] font-bold px-4 py-1.5 rounded transition">
-              외주용역관리
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openSchedulePage()" class="bg-[#1d9bf0] hover:bg-[#168ad8] text-white text-[12px] font-bold px-4 py-1.5 rounded transition">
+                설계예정공정표
+              </button>
+              <button type="button" onclick="openOutsourcePage()" class="bg-black hover:bg-slate-800 text-white text-[12px] font-bold px-4 py-1.5 rounded transition">
+                외주용역관리
+              </button>
+            </div>
           </div>
 
           <div id="panel-role-design" class="space-y-4">
@@ -379,7 +384,7 @@
               </div>
             </div>
 
-            <!-- 신고(허가)이력 (추가됨) -->
+            <!-- 신고(허가)이력 -->
             <div class="space-y-2 pt-2">
               <div class="flex items-center justify-between">
                 <div class="font-bold text-[14px] text-slate-800">신고(허가)이력 (<span id="permit-count">0</span>건)</div>
@@ -507,10 +512,9 @@
 
     <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-4">
       <div class="flex justify-end">
-        <button type="button" onclick="switchPage('detail')" class="bg-[#ff6600] hover:bg-[#e65c00] text-white text-[13px] font-bold px-4 py-1.5 rounded transition">목록 돌아가기</button>
+        <button type="button" onclick="switchPage('detail')" class="bg-[#ff6600] hover:bg-[#e65c00] text-white text-[13px] font-bold px-4 py-1.5 rounded transition">프로젝트 돌아가기</button>
       </div>
 
-      <!-- 외주업체 기본정보 -->
       <div class="grid grid-cols-1 md:grid-cols-6 gap-2 text-[13px] border border-slate-200 rounded-lg overflow-hidden">
         <div class="bg-slate-50 font-bold text-slate-700 px-3 py-2 flex items-center justify-center">외주업체명</div>
         <div class="md:col-span-5 px-2 py-1.5"><input id="os-company" type="text" placeholder="외주업체명을 입력하세요" class="form-input" /></div>
@@ -522,14 +526,12 @@
         <div class="px-2 py-1.5"><input id="os-email" type="text" placeholder="email@company.com" class="form-input" /></div>
       </div>
 
-      <!-- 설계 / 공사 / 감리 탭 -->
       <div class="flex border-b border-slate-200">
         <button type="button" id="os-tab-설계" onclick="switchOutsourceTab('설계')" class="px-5 py-2 text-[13px] font-bold border-t border-l border-r border-slate-300 rounded-t bg-white text-slate-900">설계</button>
         <button type="button" id="os-tab-공사" onclick="switchOutsourceTab('공사')" class="px-5 py-2 text-[13px] font-bold border-t border-r border-slate-200 bg-slate-50 text-slate-500">공사</button>
         <button type="button" id="os-tab-감리" onclick="switchOutsourceTab('감리')" class="px-5 py-2 text-[13px] font-bold border-t border-r border-slate-200 bg-slate-50 text-slate-500">감리</button>
       </div>
 
-      <!-- 외주 목록 테이블 -->
       <div class="overflow-x-auto border border-slate-200 rounded">
         <table class="w-full text-[12px] text-left min-w-[1000px]">
           <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
@@ -553,7 +555,6 @@
       </div>
     </section>
 
-    <!-- 외주 상세정보 입력 폼 -->
     <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-3">
       <div class="flex items-center justify-between pb-2 border-b border-slate-200">
         <h2 class="text-[16px] font-extrabold text-slate-900"><span id="os-form-title">설계</span> 외주 상세정보</h2>
@@ -602,13 +603,97 @@
     </section>
   </main>
 
+  <!-- ==================== 5. 설계예정공정표 화면 (초안) ==================== -->
+  <main id="page-schedule" class="hidden max-w-[1600px] w-full mx-auto px-6 py-5 space-y-5 flex-1">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <h1 class="text-[22px] font-extrabold text-slate-900">설계예정공정표</h1>
+      </div>
+      <div class="text-[12px] text-slate-500">프로젝트 &gt; <span class="font-semibold text-slate-700">설계예정공정표</span></div>
+    </div>
+
+    <!-- 상단 요약 및 액션 -->
+    <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[12px] text-slate-500 font-semibold" id="sch-project-code">-</div>
+          <h2 class="text-[18px] font-extrabold text-slate-900" id="sch-project-name">프로젝트명</h2>
+          <div class="text-[12px] text-slate-500 mt-0.5">전체 설계기간: <span id="sch-period" class="font-semibold text-slate-700">미지정</span> | 등록 공정: <span id="sch-count" class="font-semibold text-blue-600">0</span>건</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadDefaultSchedule()" class="bg-slate-800 hover:bg-slate-700 text-white text-[12px] font-bold px-4 py-2 rounded transition">
+            기본 설계공정 초안 불러오기
+          </button>
+          <button type="button" onclick="switchPage('detail')" class="bg-[#ff6600] hover:bg-[#e65c00] text-white text-[13px] font-bold px-4 py-2 rounded transition">
+            프로젝트 돌아가기
+          </button>
+        </div>
+      </div>
+
+      <!-- 공정 추가/수정 입력 바 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-12 gap-2 items-end text-[13px]">
+        <div class="col-span-6 md:col-span-2">
+          <label class="form-label block mb-1">구분</label>
+          <select id="sch-phase" class="form-input">
+            <option>기획/조사</option><option>기본설계</option><option>심의/협의</option>
+            <option>실시설계</option><option>인허가</option><option>착공준비</option><option>기타</option>
+          </select>
+        </div>
+        <div class="col-span-6 md:col-span-3">
+          <label class="form-label block mb-1">세부 공정명</label>
+          <input id="sch-task" type="text" placeholder="예: 배치 및 평면계획 확정" class="form-input" />
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <label class="form-label block mb-1">시작일</label>
+          <input id="sch-start" type="date" class="form-input" />
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <label class="form-label block mb-1">종료일</label>
+          <input id="sch-end" type="date" class="form-input" />
+        </div>
+        <div class="col-span-4 md:col-span-1">
+          <label class="form-label block mb-1">진행률(%)</label>
+          <input id="sch-progress" type="number" min="0" max="100" value="0" class="form-input text-right" />
+        </div>
+        <div class="col-span-8 md:col-span-2 flex gap-1.5">
+          <button type="button" onclick="saveScheduleItem()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 rounded text-[12px] transition">
+            <span id="sch-save-btn-text">공정 추가</span>
+          </button>
+          <button type="button" onclick="resetScheduleForm()" class="px-3 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold py-1.5 rounded text-[12px]">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 간트 차트 & 공정 목록 -->
+    <section class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-[15px] font-extrabold text-slate-900">공정 일정표 (Gantt Chart)</h3>
+        <span class="text-[11px] text-slate-400">행 클릭 시 수정 가능 · 프로젝트 화면에서 [저장]을 눌러 최종 보관하세요.</span>
+      </div>
+      <div id="sch-gantt-wrapper" class="overflow-x-auto">
+        <table class="w-full text-[12px] text-left min-w-[1000px] border-collapse">
+          <thead id="sch-thead" class="bg-[#fafafa] text-slate-800 border-b border-slate-200"></thead>
+          <tbody id="sch-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <script>
-    // 주요 공정 단계 ('종료' 추가)
-    const PROCESS_STAGES = [
+    // 주요 공정별 프로젝트 타임라인 전용 단계 ('종료' 제외)
+    const TIMELINE_STAGES = [
       "문의", "설계공모", "계약", "기본설계", "실시설계",
       "허가접수/협의중", "허가완료", "착공신고접수/협의중",
-      "착공신고완료", "공사/감리", "사용승인준비", "사용승인완료", "종료"
+      "착공신고완료", "공사/감리", "사용승인준비", "사용승인완료"
     ];
+
+    // 프로젝트 진행상태 드롭다운용 ('종료' 포함)
+    const PROJECT_STATUS_OPTIONS = [...TIMELINE_STAGES, "종료"];
 
     const STORAGE_KEY = "samwoo_pm_projects_v1";
     let projects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -620,6 +705,8 @@
     let tempLogs = [];
     let tempPermits = [];
     let tempOutsources = [];
+    let tempSchedules = [];
+    let editingSchIdx = null;
     let activeOsTab = "설계";
     let editingOsIdx = null;
     let calYear = new Date().getFullYear();
@@ -634,9 +721,10 @@
       document.getElementById("page-projects").classList.toggle("hidden", page !== "projects");
       document.getElementById("page-project-detail").classList.toggle("hidden", page !== "detail");
       document.getElementById("page-outsource").classList.toggle("hidden", page !== "outsource");
+      document.getElementById("page-schedule").classList.toggle("hidden", page !== "schedule");
 
       const navBtn = document.getElementById("nav-project");
-      if (["projects", "detail", "outsource"].includes(page)) {
+      if (["projects", "detail", "outsource", "schedule"].includes(page)) {
         navBtn.classList.add("border-red-500", "text-red-600");
         navBtn.classList.remove("border-transparent");
       } else {
@@ -651,14 +739,14 @@
 
     function getStageCounts() {
       const map = {};
-      PROCESS_STAGES.forEach(s => map[s] = 0);
+      TIMELINE_STAGES.forEach(s => map[s] = 0);
       projects.forEach(p => { if (map[p.status] !== undefined) map[p.status]++; });
       return map;
     }
 
     function renderTimeline(containerId) {
       const counts = getStageCounts();
-      document.getElementById(containerId).innerHTML = PROCESS_STAGES.map(stage => {
+      document.getElementById(containerId).innerHTML = TIMELINE_STAGES.map(stage => {
         const isSel = stageFilter === stage;
         return `
           <button onclick="setStageFilter('${stage}')" class="flex flex-col items-center group focus:outline-none px-1 flex-1">
@@ -680,7 +768,7 @@
       renderProjectsPage();
     }
 
-    // ==================== 메인보드 (일반 프로젝트 제거됨) ====================
+    // ==================== 메인보드 ====================
     function renderDashboard() {
       document.getElementById("dash-total-count").textContent = projects.length;
       document.getElementById("dash-2025-count").textContent = projects.filter(p => (p.code || "").startsWith("2025")).length;
@@ -735,7 +823,7 @@
       }
     }
 
-    // ==================== 프로젝트 관리-1 (1. 즐겨찾기 / 2. 일반 / 3. 종료) ====================
+    // ==================== 프로젝트 관리-1 ====================
     function applyProjectFilter() {
       searchKeyword = document.getElementById("pm-search-keyword").value.trim();
       managerFilter = document.getElementById("pm-search-manager").value.trim();
@@ -832,7 +920,7 @@
       editingId = id;
       const p = id ? projects.find(x => x.id === id) : null;
 
-      document.getElementById("f-status").innerHTML = PROCESS_STAGES.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("f-status").innerHTML = PROJECT_STATUS_OPTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
       document.getElementById("detail-delete-btn").classList.toggle("hidden", !p);
 
       const yearPrefix = new Date().getFullYear() + "-" + String(projects.length + 1).padStart(4, "0");
@@ -852,7 +940,7 @@
       document.getElementById("f-far").value = p?.far || "";
       document.getElementById("f-contract-area").value = p?.contractArea || "";
       document.getElementById("f-zoning").value = p?.zoning || "";
-      document.getElementById("f-status").value = p?.status || PROCESS_STAGES[0];
+      document.getElementById("f-status").value = p?.status || TIMELINE_STAGES[0];
 
       document.getElementById("f-d-cnum").value = p?.dCnum || "";
       document.getElementById("f-d-company").value = p?.dCompany || "(주)삼우건축사사무소";
@@ -874,6 +962,7 @@
       tempLogs = p?.logs ? JSON.parse(JSON.stringify(p.logs)) : [];
       tempPermits = p?.permits ? JSON.parse(JSON.stringify(p.permits)) : [];
       tempOutsources = p?.outsources ? JSON.parse(JSON.stringify(p.outsources)) : [];
+      tempSchedules = p?.schedules ? JSON.parse(JSON.stringify(p.schedules)) : [];
 
       document.getElementById("log-date").value = new Date().toISOString().slice(0, 10);
       document.getElementById("pm-date").value = new Date().toISOString().slice(0, 10);
@@ -942,7 +1031,8 @@
         favorite: detailFavorite,
         logs: tempLogs,
         permits: tempPermits,
-        outsources: tempOutsources
+        outsources: tempOutsources,
+        schedules: tempSchedules
       };
 
       if (editingId) {
@@ -963,6 +1053,168 @@
       switchPage("projects");
     }
 
+    // ==================== 설계예정공정표 (초안) ====================
+    function openSchedulePage() {
+      document.getElementById("sch-project-code").textContent = document.getElementById("f-code").value || "코드 미입력";
+      document.getElementById("sch-project-name").textContent = document.getElementById("f-name").value || "(미입력 프로젝트)";
+      const sd = document.getElementById("f-d-sdate").value;
+      const ed = document.getElementById("f-d-edate").value;
+      document.getElementById("sch-period").textContent = (sd || ed) ? `${sd || "?"} ~ ${ed || "?"}` : "미지정";
+      resetScheduleForm();
+      renderScheduleGantt();
+      switchPage("schedule");
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr);
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function loadDefaultSchedule() {
+      if (tempSchedules.length && !confirm("기존 공정 목록을 지우고 기본 설계공정 초안으로 덮어쓰시겠습니까?")) return;
+      const base = document.getElementById("f-d-sdate").value || new Date().toISOString().slice(0, 10);
+      tempSchedules = [
+        { phase: "기획/조사", task: "현장조사 및 법규검토", start: base, end: addDays(base, 14), progress: 0 },
+        { phase: "기본설계", task: "배치·평면·입면 계획안 수립", start: addDays(base, 14), end: addDays(base, 42), progress: 0 },
+        { phase: "심의/협의", task: "건축심의 / 관계기관 사전협의", start: addDays(base, 42), end: addDays(base, 65), progress: 0 },
+        { phase: "실시설계", task: "건축·구조·설비 실시도서 작성", start: addDays(base, 60), end: addDays(base, 110), progress: 0 },
+        { phase: "인허가", task: "건축허가 접수 및 보완·완료", start: addDays(base, 105), end: addDays(base, 140), progress: 0 },
+        { phase: "착공준비", task: "착공신고 도서 작성 및 접수", start: addDays(base, 140), end: addDays(base, 160), progress: 0 }
+      ];
+      resetScheduleForm();
+      renderScheduleGantt();
+    }
+
+    function resetScheduleForm() {
+      editingSchIdx = null;
+      document.getElementById("sch-save-btn-text").textContent = "공정 추가";
+      document.getElementById("sch-phase").value = "기본설계";
+      document.getElementById("sch-task").value = "";
+      document.getElementById("sch-start").value = document.getElementById("f-d-sdate").value || new Date().toISOString().slice(0, 10);
+      document.getElementById("sch-end").value = document.getElementById("f-d-sdate").value ? addDays(document.getElementById("f-d-sdate").value, 14) : addDays(new Date().toISOString().slice(0, 10), 14);
+      document.getElementById("sch-progress").value = 0;
+    }
+
+    function saveScheduleItem() {
+      const task = document.getElementById("sch-task").value.trim();
+      const start = document.getElementById("sch-start").value;
+      const end = document.getElementById("sch-end").value;
+      if (!task || !start || !end) { alert("세부 공정명, 시작일, 종료일을 입력해 주세요."); return; }
+      if (start > end) { alert("종료일은 시작일 이후여야 합니다."); return; }
+
+      const item = {
+        phase: document.getElementById("sch-phase").value,
+        task,
+        start,
+        end,
+        progress: Math.min(100, Math.max(0, Number(document.getElementById("sch-progress").value || 0)))
+      };
+      if (editingSchIdx !== null) tempSchedules[editingSchIdx] = item;
+      else tempSchedules.push(item);
+
+      resetScheduleForm();
+      renderScheduleGantt();
+    }
+
+    function editScheduleItem(idx) {
+      editingSchIdx = idx;
+      const it = tempSchedules[idx];
+      document.getElementById("sch-phase").value = it.phase;
+      document.getElementById("sch-task").value = it.task;
+      document.getElementById("sch-start").value = it.start;
+      document.getElementById("sch-end").value = it.end;
+      document.getElementById("sch-progress").value = it.progress || 0;
+      document.getElementById("sch-save-btn-text").textContent = "수정 완료";
+    }
+
+    function deleteScheduleItem(idx, e) {
+      e.stopPropagation();
+      tempSchedules.splice(idx, 1);
+      resetScheduleForm();
+      renderScheduleGantt();
+    }
+
+    function renderScheduleGantt() {
+      document.getElementById("sch-count").textContent = tempSchedules.length;
+      const thead = document.getElementById("sch-thead");
+      const tbody = document.getElementById("sch-tbody");
+
+      if (!tempSchedules.length) {
+        thead.innerHTML = `<tr><th class="px-4 py-3 text-center">구분</th><th class="px-4 py-3">세부 공정명</th><th class="px-4 py-3 text-center">기간</th><th class="px-4 py-3 text-center">진행률</th><th class="px-4 py-3">일정 바</th></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-14 text-center text-slate-400">등록된 공정이 없습니다. 우측 상단 <strong>[기본 설계공정 초안 불러오기]</strong>를 누르거나 위에서 직접 추가하세요.</td></tr>`;
+        return;
+      }
+
+      // 최소~최대 날짜 기준 월 목록 계산
+      const starts = tempSchedules.map(s => new Date(s.start));
+      const ends = tempSchedules.map(s => new Date(s.end));
+      const minDate = new Date(Math.min(...starts));
+      const maxDate = new Date(Math.max(...ends));
+
+      const rangeStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+      const rangeEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0);
+      const totalDays = Math.max(1, (rangeEnd - rangeStart) / 86400000 + 1);
+
+      const months = [];
+      let cur = new Date(rangeStart);
+      while (cur <= rangeEnd) {
+        months.push({ y: cur.getFullYear(), m: cur.getMonth() + 1 });
+        cur.setMonth(cur.getMonth() + 1);
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-3 py-2.5 text-center w-24 border-r border-slate-200">구분</th>
+          <th class="px-3 py-2.5 w-52 border-r border-slate-200">세부 공정명</th>
+          <th class="px-3 py-2.5 text-center w-40 border-r border-slate-200">기간</th>
+          <th class="px-2 py-2.5 text-center w-14 border-r border-slate-200">진행률</th>
+          <th class="px-2 py-2.5 border-r border-slate-200 min-w-[420px]">
+            <div class="flex justify-between text-[11px] font-bold text-slate-600">
+              ${months.map(mo => `<span class="flex-1 text-center">${mo.y}.${String(mo.m).padStart(2, '0')}</span>`).join("")}
+            </div>
+          </th>
+          <th class="px-2 py-2.5 text-center w-10">삭제</th>
+        </tr>
+      `;
+
+      const phaseColors = {
+        "기획/조사": "bg-slate-500",
+        "기본설계": "bg-blue-500",
+        "심의/협의": "bg-amber-500",
+        "실시설계": "bg-indigo-500",
+        "인허가": "bg-emerald-500",
+        "착공준비": "bg-rose-500",
+        "기타": "bg-slate-400"
+      };
+
+      tbody.innerHTML = tempSchedules.map((s, i) => {
+        const sOff = Math.max(0, (new Date(s.start) - rangeStart) / 86400000);
+        const dur = Math.max(1, (new Date(s.end) - new Date(s.start)) / 86400000 + 1);
+        const leftPct = (sOff / totalDays) * 100;
+        const widthPct = Math.min(100 - leftPct, (dur / totalDays) * 100);
+        const barColor = phaseColors[s.phase] || "bg-blue-500";
+
+        return `
+          <tr onclick="editScheduleItem(${i})" class="hover:bg-blue-50/60 cursor-pointer transition">
+            <td class="px-3 py-3 text-center font-bold text-slate-700 border-r border-slate-100">${s.phase}</td>
+            <td class="px-3 py-3 font-medium text-slate-900 border-r border-slate-100">${s.task}</td>
+            <td class="px-3 py-3 text-center text-slate-500 text-[11px] whitespace-nowrap border-r border-slate-100">${s.start} ~ ${s.end}</td>
+            <td class="px-2 py-3 text-center font-bold text-slate-700 border-r border-slate-100">${s.progress || 0}%</td>
+            <td class="px-2 py-3 border-r border-slate-100">
+              <div class="relative w-full h-6 bg-slate-100 rounded overflow-hidden">
+                <div class="absolute top-1 bottom-1 ${barColor} rounded opacity-30" style="left:${leftPct}%; width:${widthPct}%;"></div>
+                <div class="absolute top-1 bottom-1 ${barColor} rounded" style="left:${leftPct}%; width:${(widthPct * (s.progress || 0)) / 100}%;"></div>
+              </div>
+            </td>
+            <td class="px-2 py-3 text-center">
+              <button type="button" onclick="deleteScheduleItem(${i}, event)" class="text-red-400 hover:text-red-600 font-bold">×</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     // ==================== 신고(허가)이력 ====================
     function addPermitLog() {
       const type = document.getElementById("pm-type").value.trim();
@@ -978,10 +1230,7 @@
       ["pm-type","pm-content","pm-number","pm-note"].forEach(id => document.getElementById(id).value = "");
       renderPermits();
     }
-    function deletePermitLog(idx) {
-      tempPermits.splice(idx, 1);
-      renderPermits();
-    }
+    function deletePermitLog(idx) { tempPermits.splice(idx, 1); renderPermits(); }
     function renderPermits() {
       document.getElementById("permit-count").textContent = tempPermits.length;
       const tbody = document.getElementById("permit-tbody");
@@ -1120,11 +1369,7 @@
       renderLogs();
       renderCalendar();
     }
-    function deleteLog(idx) {
-      tempLogs.splice(idx, 1);
-      renderLogs();
-      renderCalendar();
-    }
+    function deleteLog(idx) { tempLogs.splice(idx, 1); renderLogs(); renderCalendar(); }
     function renderLogs() {
       document.getElementById("log-count").textContent = tempLogs.length;
       const tbody = document.getElementById("log-tbody");
