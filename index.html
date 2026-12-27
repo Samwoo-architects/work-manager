@@ -23,12 +23,22 @@
       padding: 5px 8px; font-size: 13px; color: #1e293b; background: #fff;
     }
     .form-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+
+    /* 인쇄 / PDF 출력 전용 스타일 */
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .print-show { display: block !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 헤더 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-[1600px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-6 min-w-0">
         <a href="#" onclick="switchPage('dashboard'); return false;" class="text-[20px] font-extrabold text-slate-900 tracking-tight whitespace-nowrap hover:text-blue-700 transition">
@@ -56,7 +66,8 @@
             </svg>
           </button>
         </div>
-        <button onclick="openCategory('일정 캘린더')" title="캘린더" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition">
+        <!-- 일정 캘린더 아이콘 버튼 -->
+        <button id="nav-calendar" onclick="switchPage('calendar')" title="일정 캘린더" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition">
           <div class="w-6 h-6 border-2 border-slate-800 rounded flex flex-col items-center justify-center leading-none">
             <span class="text-[9px] font-bold">31</span><span class="text-[5px] text-slate-500">Calendar</span>
           </div>
@@ -156,7 +167,6 @@
       </div>
     </section>
 
-    <!-- 관심 프로젝트 테이블 -->
     <section class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
       <div class="px-5 py-4 flex items-center gap-2 border-b border-slate-200">
         <svg class="w-5 h-5 text-amber-400 fill-amber-400" viewBox="0 0 24 24">
@@ -350,7 +360,6 @@
           </div>
         </div>
 
-        <!-- 설계 / 공사 / 감리 탭 + 설계예정공정표 / 외주용역관리 버튼 -->
         <div class="pt-3 border-t border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex border border-slate-300 rounded overflow-hidden text-[13px] font-bold">
@@ -384,7 +393,6 @@
               </div>
             </div>
 
-            <!-- 신고(허가)이력 -->
             <div class="space-y-2 pt-2">
               <div class="flex items-center justify-between">
                 <div class="font-bold text-[14px] text-slate-800">신고(허가)이력 (<span id="permit-count">0</span>건)</div>
@@ -438,10 +446,18 @@
         </div>
       </section>
 
+      <!-- 우측: 프로젝트 캘린더 (진행이력 + 설계예정공정표 자동 연동) + 진행 이력 -->
       <section class="xl:col-span-5 space-y-5">
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 id="cal-title" class="text-[16px] font-extrabold text-slate-900">2026년 12월</h3>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 id="cal-title" class="text-[16px] font-extrabold text-slate-900">2026년 12월</h3>
+              <div class="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-blue-500 inline-block"></span>일지</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>공정표</span>
+                <span class="inline-flex items-center gap-1"><span class="text-rose-600 font-bold">◆</span>마일스톤</span>
+              </div>
+            </div>
             <div class="flex items-center gap-1.5 text-[12px]">
               <button type="button" onclick="moveCalMonth(-1)" class="px-2.5 py-1 bg-slate-800 text-white rounded hover:bg-slate-700">&lt;</button>
               <button type="button" onclick="resetCalToday()" class="px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50 font-medium">오늘</button>
@@ -603,9 +619,9 @@
     </section>
   </main>
 
-  <!-- ==================== 5. 설계예정공정표 화면 (초안) ==================== -->
+  <!-- ==================== 5. 설계예정공정표 화면 ==================== -->
   <main id="page-schedule" class="hidden max-w-[1600px] w-full mx-auto px-6 py-5 space-y-5 flex-1">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between no-print">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -617,7 +633,6 @@
       <div class="text-[12px] text-slate-500">프로젝트 &gt; <span class="font-semibold text-slate-700">설계예정공정표</span></div>
     </div>
 
-    <!-- 상단 요약 및 액션 -->
     <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -625,7 +640,10 @@
           <h2 class="text-[18px] font-extrabold text-slate-900" id="sch-project-name">프로젝트명</h2>
           <div class="text-[12px] text-slate-500 mt-0.5">전체 설계기간: <span id="sch-period" class="font-semibold text-slate-700">미지정</span> | 등록 공정: <span id="sch-count" class="font-semibold text-blue-600">0</span>건</div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" onclick="window.print()" class="bg-[#006622] hover:bg-[#004d1a] text-white text-[12px] font-bold px-4 py-2 rounded transition flex items-center gap-1.5">
+            인쇄 / PDF 출력
+          </button>
           <button type="button" onclick="loadDefaultSchedule()" class="bg-slate-800 hover:bg-slate-700 text-white text-[12px] font-bold px-4 py-2 rounded transition">
             기본 설계공정 초안 불러오기
           </button>
@@ -635,8 +653,8 @@
         </div>
       </div>
 
-      <!-- 공정 추가/수정 입력 바 -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-12 gap-2 items-end text-[13px]">
+      <!-- 공정 추가/수정 입력 바 (마일스톤 체크 포함) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-12 gap-2 items-end text-[13px] no-print">
         <div class="col-span-6 md:col-span-2">
           <label class="form-label block mb-1">구분</label>
           <select id="sch-phase" class="form-input">
@@ -644,9 +662,9 @@
             <option>실시설계</option><option>인허가</option><option>착공준비</option><option>기타</option>
           </select>
         </div>
-        <div class="col-span-6 md:col-span-3">
+        <div class="col-span-6 md:col-span-2">
           <label class="form-label block mb-1">세부 공정명</label>
-          <input id="sch-task" type="text" placeholder="예: 배치 및 평면계획 확정" class="form-input" />
+          <input id="sch-task" type="text" placeholder="예: 건축허가 접수" class="form-input" />
         </div>
         <div class="col-span-6 md:col-span-2">
           <label class="form-label block mb-1">시작일</label>
@@ -660,7 +678,12 @@
           <label class="form-label block mb-1">진행률(%)</label>
           <input id="sch-progress" type="number" min="0" max="100" value="0" class="form-input text-right" />
         </div>
-        <div class="col-span-8 md:col-span-2 flex gap-1.5">
+        <div class="col-span-8 md:col-span-1 flex items-center h-[34px]">
+          <label class="inline-flex items-center gap-1.5 text-[12px] font-bold text-rose-600 cursor-pointer whitespace-nowrap">
+            <input id="sch-milestone" type="checkbox" class="rounded border-slate-300 text-rose-600" /> ◆ 마일스톤
+          </label>
+        </div>
+        <div class="col-span-12 md:col-span-2 flex gap-1.5">
           <button type="button" onclick="saveScheduleItem()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 rounded text-[12px] transition">
             <span id="sch-save-btn-text">공정 추가</span>
           </button>
@@ -669,11 +692,13 @@
       </div>
     </section>
 
-    <!-- 간트 차트 & 공정 목록 -->
     <section class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
       <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-[15px] font-extrabold text-slate-900">공정 일정표 (Gantt Chart)</h3>
-        <span class="text-[11px] text-slate-400">행 클릭 시 수정 가능 · 프로젝트 화면에서 [저장]을 눌러 최종 보관하세요.</span>
+        <div class="flex items-center gap-3">
+          <h3 class="text-[15px] font-extrabold text-slate-900">공정 일정표 (Gantt Chart)</h3>
+          <span class="text-[11px] text-rose-600 font-bold">◆ 마일스톤</span>
+        </div>
+        <span class="text-[11px] text-slate-400 no-print">행 클릭 시 수정 가능 · 프로젝트 화면에서 [저장]을 눌러 최종 보관하세요.</span>
       </div>
       <div id="sch-gantt-wrapper" class="overflow-x-auto">
         <table class="w-full text-[12px] text-left min-w-[1000px] border-collapse">
@@ -684,15 +709,61 @@
     </section>
   </main>
 
+  <!-- ==================== 6. 상단 통합 일정 캘린더 화면 ==================== -->
+  <main id="page-calendar" class="hidden max-w-[1600px] w-full mx-auto px-6 py-5 space-y-5 flex-1">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <h1 class="text-[22px] font-extrabold text-slate-900">일정 캘린더</h1>
+      </div>
+      <div class="text-[12px] text-slate-500">통합관리 &gt; <span class="font-semibold text-slate-700">일정 캘린더</span></div>
+    </div>
+
+    <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h2 id="gcal-title" class="text-[20px] font-extrabold text-slate-900">2026년 12월</h2>
+          <div class="flex items-center gap-1.5 text-[12px]">
+            <button type="button" onclick="moveGlobalCal(-1)" class="px-3 py-1 bg-slate-800 text-white rounded hover:bg-slate-700">&lt;</button>
+            <button type="button" onclick="resetGlobalCalToday()" class="px-3 py-1 border border-slate-300 rounded hover:bg-slate-50 font-medium">오늘</button>
+            <button type="button" onclick="moveGlobalCal(1)" class="px-3 py-1 bg-slate-800 text-white rounded hover:bg-slate-700">&gt;</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="text-[12px] font-bold text-slate-600">프로젝트 필터</label>
+          <select id="gcal-project-filter" onchange="renderGlobalCalendar()" class="border border-slate-300 rounded px-3 py-1.5 text-[13px] min-w-[220px] bg-white">
+            <option value="ALL">전체 프로젝트</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <div class="min-w-[900px]">
+          <div class="grid grid-cols-7 text-center text-[12px] font-bold border-t border-l border-slate-200">
+            <div class="py-2 text-red-500 border-r border-b border-slate-200 bg-slate-50">일</div>
+            <div class="py-2 border-r border-b border-slate-200 bg-slate-50">월</div>
+            <div class="py-2 border-r border-b border-slate-200 bg-slate-50">화</div>
+            <div class="py-2 border-r border-b border-slate-200 bg-slate-50">수</div>
+            <div class="py-2 border-r border-b border-slate-200 bg-slate-50">목</div>
+            <div class="py-2 border-r border-b border-slate-200 bg-slate-50">금</div>
+            <div class="py-2 text-blue-600 border-r border-b border-slate-200 bg-slate-50">토</div>
+          </div>
+          <div id="gcal-grid" class="grid grid-cols-7 border-l border-slate-200 text-[12px]"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <script>
-    // 주요 공정별 프로젝트 타임라인 전용 단계 ('종료' 제외)
     const TIMELINE_STAGES = [
       "문의", "설계공모", "계약", "기본설계", "실시설계",
       "허가접수/협의중", "허가완료", "착공신고접수/협의중",
       "착공신고완료", "공사/감리", "사용승인준비", "사용승인완료"
     ];
-
-    // 프로젝트 진행상태 드롭다운용 ('종료' 포함)
     const PROJECT_STATUS_OPTIONS = [...TIMELINE_STAGES, "종료"];
 
     const STORAGE_KEY = "samwoo_pm_projects_v1";
@@ -711,6 +782,8 @@
     let editingOsIdx = null;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
+    let gcalYear = new Date().getFullYear();
+    let gcalMonth = new Date().getMonth();
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
@@ -722,6 +795,7 @@
       document.getElementById("page-project-detail").classList.toggle("hidden", page !== "detail");
       document.getElementById("page-outsource").classList.toggle("hidden", page !== "outsource");
       document.getElementById("page-schedule").classList.toggle("hidden", page !== "schedule");
+      document.getElementById("page-calendar").classList.toggle("hidden", page !== "calendar");
 
       const navBtn = document.getElementById("nav-project");
       if (["projects", "detail", "outsource", "schedule"].includes(page)) {
@@ -732,8 +806,12 @@
         navBtn.classList.add("border-transparent");
       }
 
+      const calBtn = document.getElementById("nav-calendar");
+      calBtn.classList.toggle("bg-blue-50", page === "calendar");
+
       if (page === "dashboard") renderDashboard();
       if (page === "projects") renderProjectsPage();
+      if (page === "calendar") { updateGlobalCalFilterOptions(); renderGlobalCalendar(); }
       window.scrollTo(0, 0);
     }
 
@@ -1053,7 +1131,7 @@
       switchPage("projects");
     }
 
-    // ==================== 설계예정공정표 (초안) ====================
+    // ==================== 설계예정공정표 (마일스톤 & 인쇄/PDF 포함) ====================
     function openSchedulePage() {
       document.getElementById("sch-project-code").textContent = document.getElementById("f-code").value || "코드 미입력";
       document.getElementById("sch-project-name").textContent = document.getElementById("f-name").value || "(미입력 프로젝트)";
@@ -1075,15 +1153,16 @@
       if (tempSchedules.length && !confirm("기존 공정 목록을 지우고 기본 설계공정 초안으로 덮어쓰시겠습니까?")) return;
       const base = document.getElementById("f-d-sdate").value || new Date().toISOString().slice(0, 10);
       tempSchedules = [
-        { phase: "기획/조사", task: "현장조사 및 법규검토", start: base, end: addDays(base, 14), progress: 0 },
-        { phase: "기본설계", task: "배치·평면·입면 계획안 수립", start: addDays(base, 14), end: addDays(base, 42), progress: 0 },
-        { phase: "심의/협의", task: "건축심의 / 관계기관 사전협의", start: addDays(base, 42), end: addDays(base, 65), progress: 0 },
-        { phase: "실시설계", task: "건축·구조·설비 실시도서 작성", start: addDays(base, 60), end: addDays(base, 110), progress: 0 },
-        { phase: "인허가", task: "건축허가 접수 및 보완·완료", start: addDays(base, 105), end: addDays(base, 140), progress: 0 },
-        { phase: "착공준비", task: "착공신고 도서 작성 및 접수", start: addDays(base, 140), end: addDays(base, 160), progress: 0 }
+        { phase: "기획/조사", task: "현장조사 및 법규검토", start: base, end: addDays(base, 14), progress: 0, milestone: false },
+        { phase: "기본설계", task: "배치·평면·입면 계획안 확정", start: addDays(base, 14), end: addDays(base, 42), progress: 0, milestone: true },
+        { phase: "심의/협의", task: "건축심의 / 관계기관 사전협의", start: addDays(base, 42), end: addDays(base, 65), progress: 0, milestone: false },
+        { phase: "실시설계", task: "건축·구조·설비 실시도서 작성", start: addDays(base, 60), end: addDays(base, 110), progress: 0, milestone: false },
+        { phase: "인허가", task: "건축허가 접수 및 완료", start: addDays(base, 105), end: addDays(base, 140), progress: 0, milestone: true },
+        { phase: "착공준비", task: "착공신고 도서 작성 및 접수", start: addDays(base, 140), end: addDays(base, 160), progress: 0, milestone: true }
       ];
       resetScheduleForm();
       renderScheduleGantt();
+      renderCalendar();
     }
 
     function resetScheduleForm() {
@@ -1094,6 +1173,7 @@
       document.getElementById("sch-start").value = document.getElementById("f-d-sdate").value || new Date().toISOString().slice(0, 10);
       document.getElementById("sch-end").value = document.getElementById("f-d-sdate").value ? addDays(document.getElementById("f-d-sdate").value, 14) : addDays(new Date().toISOString().slice(0, 10), 14);
       document.getElementById("sch-progress").value = 0;
+      document.getElementById("sch-milestone").checked = false;
     }
 
     function saveScheduleItem() {
@@ -1108,13 +1188,15 @@
         task,
         start,
         end,
-        progress: Math.min(100, Math.max(0, Number(document.getElementById("sch-progress").value || 0)))
+        progress: Math.min(100, Math.max(0, Number(document.getElementById("sch-progress").value || 0))),
+        milestone: document.getElementById("sch-milestone").checked
       };
       if (editingSchIdx !== null) tempSchedules[editingSchIdx] = item;
       else tempSchedules.push(item);
 
       resetScheduleForm();
       renderScheduleGantt();
+      renderCalendar();
     }
 
     function editScheduleItem(idx) {
@@ -1125,6 +1207,7 @@
       document.getElementById("sch-start").value = it.start;
       document.getElementById("sch-end").value = it.end;
       document.getElementById("sch-progress").value = it.progress || 0;
+      document.getElementById("sch-milestone").checked = !!it.milestone;
       document.getElementById("sch-save-btn-text").textContent = "수정 완료";
     }
 
@@ -1133,6 +1216,7 @@
       tempSchedules.splice(idx, 1);
       resetScheduleForm();
       renderScheduleGantt();
+      renderCalendar();
     }
 
     function renderScheduleGantt() {
@@ -1146,7 +1230,6 @@
         return;
       }
 
-      // 최소~최대 날짜 기준 월 목록 계산
       const starts = tempSchedules.map(s => new Date(s.start));
       const ends = tempSchedules.map(s => new Date(s.end));
       const minDate = new Date(Math.min(...starts));
@@ -1166,7 +1249,7 @@
       thead.innerHTML = `
         <tr>
           <th class="px-3 py-2.5 text-center w-24 border-r border-slate-200">구분</th>
-          <th class="px-3 py-2.5 w-52 border-r border-slate-200">세부 공정명</th>
+          <th class="px-3 py-2.5 w-56 border-r border-slate-200">세부 공정명</th>
           <th class="px-3 py-2.5 text-center w-40 border-r border-slate-200">기간</th>
           <th class="px-2 py-2.5 text-center w-14 border-r border-slate-200">진행률</th>
           <th class="px-2 py-2.5 border-r border-slate-200 min-w-[420px]">
@@ -1174,7 +1257,7 @@
               ${months.map(mo => `<span class="flex-1 text-center">${mo.y}.${String(mo.m).padStart(2, '0')}</span>`).join("")}
             </div>
           </th>
-          <th class="px-2 py-2.5 text-center w-10">삭제</th>
+          <th class="px-2 py-2.5 text-center w-10 no-print">삭제</th>
         </tr>
       `;
 
@@ -1193,21 +1276,25 @@
         const dur = Math.max(1, (new Date(s.end) - new Date(s.start)) / 86400000 + 1);
         const leftPct = (sOff / totalDays) * 100;
         const widthPct = Math.min(100 - leftPct, (dur / totalDays) * 100);
+        const endPct = Math.min(99, leftPct + widthPct);
         const barColor = phaseColors[s.phase] || "bg-blue-500";
 
         return `
           <tr onclick="editScheduleItem(${i})" class="hover:bg-blue-50/60 cursor-pointer transition">
             <td class="px-3 py-3 text-center font-bold text-slate-700 border-r border-slate-100">${s.phase}</td>
-            <td class="px-3 py-3 font-medium text-slate-900 border-r border-slate-100">${s.task}</td>
+            <td class="px-3 py-3 font-medium text-slate-900 border-r border-slate-100">
+              ${s.milestone ? `<span class="text-rose-600 font-bold mr-1">◆</span>` : ""}${s.task}
+            </td>
             <td class="px-3 py-3 text-center text-slate-500 text-[11px] whitespace-nowrap border-r border-slate-100">${s.start} ~ ${s.end}</td>
             <td class="px-2 py-3 text-center font-bold text-slate-700 border-r border-slate-100">${s.progress || 0}%</td>
             <td class="px-2 py-3 border-r border-slate-100">
-              <div class="relative w-full h-6 bg-slate-100 rounded overflow-hidden">
+              <div class="relative w-full h-6 bg-slate-100 rounded overflow-visible">
                 <div class="absolute top-1 bottom-1 ${barColor} rounded opacity-30" style="left:${leftPct}%; width:${widthPct}%;"></div>
                 <div class="absolute top-1 bottom-1 ${barColor} rounded" style="left:${leftPct}%; width:${(widthPct * (s.progress || 0)) / 100}%;"></div>
+                ${s.milestone ? `<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-rose-600 border border-white rotate-45 shadow" style="left:${endPct}%;" title="마일스톤: ${s.end}"></div>` : ""}
               </div>
             </td>
-            <td class="px-2 py-3 text-center">
+            <td class="px-2 py-3 text-center no-print">
               <button type="button" onclick="deleteScheduleItem(${i}, event)" class="text-red-400 hover:text-red-600 font-bold">×</button>
             </td>
           </tr>
@@ -1356,7 +1443,7 @@
       `).join("");
     }
 
-    // ==================== 진행 이력 & 캘린더 ====================
+    // ==================== 진행 이력 & 프로젝트 캘린더 (공정표 연동) ====================
     function addProjectLog() {
       const text = document.getElementById("log-text").value.trim();
       if (!text) return;
@@ -1406,22 +1493,93 @@
       const todayStr = new Date().toISOString().slice(0, 10);
 
       let cells = "";
-      for (let i = 0; i < firstDay; i++) cells += `<div class="h-14 border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      for (let i = 0; i < firstDay; i++) cells += `<div class="h-16 border-r border-b border-slate-200 bg-slate-50/50"></div>`;
       for (let d = 1; d <= lastDate; d++) {
         const ds = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dayLogs = tempLogs.filter(l => l.date === ds);
+        const daySch = tempSchedules.filter(s => s.start === ds || s.end === ds);
         const isToday = ds === todayStr;
         const dow = (firstDay + d - 1) % 7;
         const colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
 
+        const badges = [
+          ...daySch.map(s => {
+            if (s.milestone && s.end === ds) {
+              return `<div class="text-[9px] truncate bg-rose-100 text-rose-700 font-bold px-1 rounded mt-0.5">◆ ${s.task}</div>`;
+            }
+            const tag = s.start === ds ? "[시작]" : "[종료]";
+            return `<div class="text-[9px] truncate bg-emerald-100 text-emerald-800 px-1 rounded mt-0.5">${tag} ${s.task}</div>`;
+          }),
+          ...dayLogs.map(l => `<div class="text-[9px] truncate bg-blue-100 text-blue-800 px-1 rounded mt-0.5">${l.text}</div>`)
+        ];
+
         cells += `
-          <div class="h-14 p-1 border-r border-b border-slate-200 ${isToday ? 'bg-amber-50' : 'bg-white'} overflow-hidden">
+          <div class="h-16 p-1 border-r border-b border-slate-200 ${isToday ? 'bg-amber-50' : 'bg-white'} overflow-hidden">
             <div class="text-[11px] font-bold ${colorClass}">${d}</div>
-            ${dayLogs.slice(0, 2).map(l => `<div class="text-[9px] truncate bg-blue-100 text-blue-800 px-1 rounded mt-0.5">${l.text}</div>`).join("")}
+            ${badges.slice(0, 2).join("")}
           </div>
         `;
       }
       document.getElementById("cal-grid").innerHTML = cells;
+    }
+
+    // ==================== 상단 통합 일정 캘린더 ====================
+    function moveGlobalCal(diff) {
+      gcalMonth += diff;
+      if (gcalMonth < 0) { gcalMonth = 11; gcalYear--; }
+      if (gcalMonth > 11) { gcalMonth = 0; gcalYear++; }
+      renderGlobalCalendar();
+    }
+    function resetGlobalCalToday() {
+      const now = new Date();
+      gcalYear = now.getFullYear();
+      gcalMonth = now.getMonth();
+      renderGlobalCalendar();
+    }
+    function updateGlobalCalFilterOptions() {
+      const sel = document.getElementById("gcal-project-filter");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="ALL">전체 프로젝트 (${projects.length})</option>` +
+        projects.map(p => `<option value="${p.id}">[${p.code || '-'}] ${p.name}</option>`).join("");
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    }
+    function renderGlobalCalendar() {
+      document.getElementById("gcal-title").textContent = `${gcalYear}년 ${gcalMonth + 1}월`;
+      const filterId = document.getElementById("gcal-project-filter").value;
+      const targetProjects = filterId === "ALL" ? projects : projects.filter(p => p.id === filterId);
+
+      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay();
+      const lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[110px] border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      for (let d = 1; d <= lastDate; d++) {
+        const ds = `${gcalYear}-${String(gcalMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const isToday = ds === todayStr;
+        const dow = (firstDay + d - 1) % 7;
+        const colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
+
+        const events = [];
+        targetProjects.forEach(p => {
+          (p.schedules || []).forEach(s => {
+            if (s.milestone && s.end === ds) {
+              events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-1.5 py-0.5 rounded mt-1">◆ [${p.name}] ${s.task}</div>`);
+            } else if (s.start === ds || s.end === ds) {
+              const tag = s.start === ds ? "시작" : "종료";
+              events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded mt-1">[${tag}] ${p.name} - ${s.task}</div>`);
+            }
+          });
+        });
+
+        cells += `
+          <div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 ${isToday ? 'bg-amber-50' : 'bg-white'}">
+            <div class="text-[12px] font-bold ${colorClass}">${d}</div>
+            ${events.join("")}
+          </div>
+        `;
+      }
+      document.getElementById("gcal-grid").innerHTML = cells;
     }
 
     function openCategory(name) {
