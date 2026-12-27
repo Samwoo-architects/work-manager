@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>삼우건축사사무소 업무 관리 시스템</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- 1. 로그인 / 회원가입 화면 -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 w-full max-w-md p-8">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">업무 관리 시스템</h1>
+        <p class="text-sm text-slate-500 mt-1">승인된 계정만 접속할 수 있습니다.</p>
+      </div>
+
+      <div class="flex border-b border-slate-200 mb-6">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600">로그인</button>
+        <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500">회원가입</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="name-field" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">이름</label>
+          <input type="text" id="auth-name" placeholder="홍길동" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">이메일</label>
+          <input type="email" id="auth-email" required placeholder="name@company.com" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">비밀번호</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="6자 이상 입력" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">로그인</button>
+      </form>
+      <p id="auth-msg" class="text-xs text-center mt-4 text-red-500"></p>
+    </div>
+  </div>
+
+  <!-- 2. 미승인 대기 화면 -->
+  <div id="pending-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 w-full max-w-md p-8 text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-xl font-bold">!</div>
+      <h2 class="text-xl font-bold text-slate-900">관리자 승인 대기 중</h2>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+        계정이 정상적으로 생성되었습니다.<br />관리자가 승인한 후 업무 화면을 이용하실 수 있습니다.
+      </p>
+      <button onclick="logout()" class="mt-6 px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium">로그아웃</button>
+    </div>
+  </div>
+
+  <!-- 3. 메인 대시보드 화면 (승인된 사용자 전용) -->
+  <div id="app-screen" class="hidden">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <h1 class="text-lg font-bold text-slate-900">업무 관리</h1>
+          <nav class="flex gap-1">
+            <button id="nav-tasks" onclick="switchView('tasks')" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700">업무 목록</button>
+            <button id="nav-admin" onclick="switchView('admin')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">회원 승인 관리</button>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="user-badge" class="text-xs text-slate-500"></span>
+          <button onclick="logout()" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg hover:bg-slate-50">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6">
+      <!-- 업무 목록 뷰 -->
+      <section id="view-tasks">
+        <form onsubmit="addTask(event)" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-12 gap-3">
+          <input type="text" id="t-title" required placeholder="업무 내용을 입력하세요" class="md:col-span-4 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="text" id="t-project" placeholder="프로젝트명 (예: 인허가)" class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="text" id="t-assignee" placeholder="담당자" class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="date" id="t-due" class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <button type="submit" class="md:col-span-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold py-2">업무 추가</button>
+        </form>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">프로젝트</th>
+                <th class="px-4 py-3 font-semibold">업무명</th>
+                <th class="px-4 py-3 font-semibold">담당자</th>
+                <th class="px-4 py-3 font-semibold">마감일</th>
+                <th class="px-4 py-3 font-semibold">상태</th>
+                <th class="px-4 py-3 font-semibold text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="task-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 관리자 전용: 회원 승인 관리 뷰 -->
+      <section id="view-admin" class="hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="p-4 border-b border-slate-200">
+            <h2 class="font-bold text-slate-900">가입 계정 승인 관리</h2>
+            <p class="text-xs text-slate-500 mt-0.5">승인 버튼을 누르면 해당 계정이 업무 화면에 즉시 접근할 수 있습니다.</p>
+          </div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">이름</th>
+                <th class="px-4 py-3 font-semibold">이메일</th>
+                <th class="px-4 py-3 font-semibold">권한</th>
+                <th class="px-4 py-3 font-semibold">상태</th>
+                <th class="px-4 py-3 font-semibold text-right">승인 처리</th>
+              </tr>
+            </thead>
+            <tbody id="user-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ▼ 아래 두 값을 본인의 Supabase Project Settings > API 값으로 교체하세요 ▼
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentProfile = null;
+
+    // 초기화: 세션 확인
+    async function init() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        await checkProfileAndRoute();
+      } else {
+        showScreen('auth');
+      }
+    }
+
+    function showScreen(name) {
+      document.getElementById('auth-screen').classList.toggle('hidden', name !== 'auth');
+      document.getElementById('pending-screen').classList.toggle('hidden', name !== 'pending');
+      document.getElementById('app-screen').classList.toggle('hidden', name !== 'app');
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').className = mode === 'login'
+        ? 'flex-1 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600'
+        : 'flex-1 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500';
+      document.getElementById('tab-signup').className = mode === 'signup'
+        ? 'flex-1 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600'
+        : 'flex-1 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500';
+      document.getElementById('name-field').classList.toggle('hidden', mode === 'login');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? '로그인' : '회원가입 요청';
+      document.getElementById('auth-msg').textContent = '';
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const msg = document.getElementById('auth-msg');
+      msg.textContent = '';
+
+      if (authMode === 'signup') {
+        const { data, error } = await db.auth.signUp({
+          email, password,
+          options: { data: { name } }
+        });
+        if (error) { msg.textContent = error.message; return; }
+        msg.className = 'text-xs text-center mt-4 text-blue-600';
+        msg.textContent = '가입 요청이 완료되었습니다. 로그인해 주세요.';
+        switchAuthTab('login');
+      } else {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) { msg.textContent = '이메일 또는 비밀번호를 확인해 주세요.'; return; }
+        currentUser = data.user;
+        await checkProfileAndRoute();
+      }
+    }
+
+    async function checkProfileAndRoute() {
+      const { data: profile, error } = await db
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (error || !profile || !profile.is_approved) {
+        showScreen('pending');
+        return;
+      }
+
+      currentProfile = profile;
+      document.getElementById('user-badge').textContent = `${profile.name || profile.email} (${profile.role === 'admin' ? '관리자' : '멤버'})`;
+      document.getElementById('nav-admin').classList.toggle('hidden', profile.role !== 'admin');
+      showScreen('app');
+      loadTasks();
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      showScreen('auth');
+    }
+
+    function switchView(view) {
+      document.getElementById('view-tasks').classList.toggle('hidden', view !== 'tasks');
+      document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('nav-tasks').className = view === 'tasks'
+        ? 'px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700'
+        : 'px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100';
+      document.getElementById('nav-admin').className = view === 'admin'
+        ? 'px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700'
+        : 'px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100';
+      if (view === 'admin') loadUsers();
+      else loadTasks();
+    }
+
+    // 업무 목록 CRUD
+    async function loadTasks() {
+      const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: false });
+      const tbody = document.getElementById('task-tbody');
+      if (error) { tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-500">불러오기 실패</td></tr>`; return; }
+      if (!data.length) { tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">등록된 업무가 없습니다.</td></tr>`; return; }
+
+      tbody.innerHTML = data.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-medium text-slate-700">${t.project || '-'}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900">${t.title}</td>
+          <td class="px-4 py-3 text-slate-600">${t.assignee || '-'}</td>
+          <td class="px-4 py-3 text-slate-600">${t.due_date || '-'}</td>
+          <td class="px-4 py-3">
+            <select onchange="updateTaskStatus(${t.id}, this.value)" class="text-xs border border-slate-300 rounded px-2 py-1 bg-white">
+              ${['할 일', '진행 중', '검토', '완료'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deleteTask(${t.id})" class="text-xs text-red-500 hover:underline">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function addTask(e) {
+      e.preventDefault();
+      await db.from('tasks').insert([{
+        title: document.getElementById('t-title').value.trim(),
+        project: document.getElementById('t-project').value.trim() || '일반업무',
+        assignee: document.getElementById('t-assignee').value.trim() || (currentProfile?.name || '담당자'),
+        due_date: document.getElementById('t-due').value || null,
+        created_by: currentUser.id
+      }]);
+      e.target.reset();
+      loadTasks();
+    }
+
+    async function updateTaskStatus(id, status) {
+      await db.from('tasks').update({ status }).eq('id', id);
+      loadTasks();
+    }
+
+    async function deleteTask(id) {
+      if (!confirm('이 업무를 삭제하시겠습니까?')) return;
+      await db.from('tasks').delete().eq('id', id);
+      loadTasks();
+    }
+
+    // 관리자: 회원 승인 관리
+    async function loadUsers() {
+      const { data } = await db.from('profiles').select('*').order('created_at', { ascending: false });
+      const tbody = document.getElementById('user-tbody');
+      if (!data) return;
+      tbody.innerHTML = data.map(u => `
+        <tr>
+          <td class="px-4 py-3 font-medium">${u.name || '-'}</td>
+          <td class="px-4 py-3 text-slate-600">${u.email}</td>
+          <td class="px-4 py-3 text-xs">${u.role === 'admin' ? '관리자' : '멤버'}</td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium ${u.is_approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${u.is_approved ? '승인됨' : '대기 중'}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            ${u.id === currentUser.id ? '<span class="text-xs text-slate-400">본인</span>' :
+              `<button onclick="toggleApprove('${u.id}', ${!u.is_approved})" class="px-3 py-1 text-xs font-medium rounded-lg ${u.is_approved ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                ${u.is_approved ? '승인 해제' : '승인하기'}
+              </button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function toggleApprove(userId, approve) {
+      await db.from('profiles').update({ is_approved: approve }).eq('id', userId);
+      loadUsers();
+    }
+
+    init();
+  </script>
+</body>
+</html>
