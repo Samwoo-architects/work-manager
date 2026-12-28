@@ -24,13 +24,11 @@
     }
     .form-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
 
-    /* 인쇄 / PDF 출력 전용 스타일 */
     @media print {
       header, .no-print { display: none !important; }
       body { background: #fff !important; }
       main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-      .print-show { display: block !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
@@ -48,7 +46,7 @@
         <nav class="hidden lg:flex items-center gap-7 text-[15px] font-bold text-slate-800 whitespace-nowrap h-16">
           <button onclick="openCategory('알림정보')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">알림정보</button>
           <button id="nav-project" onclick="switchPage('projects')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">프로젝트</button>
-          <button onclick="openCategory('업무일지')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">업무일지</button>
+          <button id="nav-worklog" onclick="switchPage('worklog')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">업무일지</button>
           <button onclick="openCategory('용역비관리')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">용역비관리</button>
           <button onclick="openCategory('경영관리')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">경영관리</button>
           <button onclick="openCategory('서비스관리')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">서비스관리</button>
@@ -66,7 +64,6 @@
             </svg>
           </button>
         </div>
-        <!-- 일정 캘린더 아이콘 버튼 -->
         <button id="nav-calendar" onclick="switchPage('calendar')" title="일정 캘린더" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition">
           <div class="w-6 h-6 border-2 border-slate-800 rounded flex flex-col items-center justify-center leading-none">
             <span class="text-[9px] font-bold">31</span><span class="text-[5px] text-slate-500">Calendar</span>
@@ -104,7 +101,7 @@
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-[17px] font-extrabold text-slate-900">프로젝트 현황</h2>
-          <button onclick="openCategory('일일 업무 현황')" class="bg-[#1d9bf0] hover:bg-[#168ad8] text-white text-[12px] font-semibold px-3.5 py-1.5 rounded-md flex items-center gap-1.5 transition">
+          <button onclick="switchPage('worklog')" class="bg-[#1d9bf0] hover:bg-[#168ad8] text-white text-[12px] font-semibold px-3.5 py-1.5 rounded-md flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
@@ -446,7 +443,6 @@
         </div>
       </section>
 
-      <!-- 우측: 프로젝트 캘린더 (진행이력 + 설계예정공정표 자동 연동) + 진행 이력 -->
       <section class="xl:col-span-5 space-y-5">
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4">
           <div class="flex items-center justify-between mb-2">
@@ -641,7 +637,7 @@
           <div class="text-[12px] text-slate-500 mt-0.5">전체 설계기간: <span id="sch-period" class="font-semibold text-slate-700">미지정</span> | 등록 공정: <span id="sch-count" class="font-semibold text-blue-600">0</span>건</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <button type="button" onclick="window.print()" class="bg-[#006622] hover:bg-[#004d1a] text-white text-[12px] font-bold px-4 py-2 rounded transition flex items-center gap-1.5">
+          <button type="button" onclick="window.print()" class="bg-[#006622] hover:bg-[#004d1a] text-white text-[12px] font-bold px-4 py-2 rounded transition">
             인쇄 / PDF 출력
           </button>
           <button type="button" onclick="loadDefaultSchedule()" class="bg-slate-800 hover:bg-slate-700 text-white text-[12px] font-bold px-4 py-2 rounded transition">
@@ -653,7 +649,6 @@
         </div>
       </div>
 
-      <!-- 공정 추가/수정 입력 바 (마일스톤 체크 포함) -->
       <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-12 gap-2 items-end text-[13px] no-print">
         <div class="col-span-6 md:col-span-2">
           <label class="form-label block mb-1">구분</label>
@@ -758,6 +753,107 @@
     </section>
   </main>
 
+  <!-- ==================== 7. 업무일지 화면 (간편 작성형) ==================== -->
+  <main id="page-worklog" class="hidden max-w-[1600px] w-full mx-auto px-6 py-5 space-y-5 flex-1">
+    <div class="flex items-center justify-between no-print">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+            <line x1="9" y1="12" x2="15" y2="12"></line>
+            <line x1="9" y1="16" x2="13" y2="16"></line>
+          </svg>
+        </div>
+        <h1 class="text-[22px] font-extrabold text-slate-900">업무일지</h1>
+      </div>
+      <div class="text-[12px] text-slate-500">업무일지 &gt; <span class="font-semibold text-slate-700">일일 업무일지</span></div>
+    </div>
+
+    <!-- 간편 작성 카드 -->
+    <section class="bg-white rounded-xl border border-slate-200 card-shadow p-5 space-y-3 no-print">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[16px] font-extrabold text-slate-900">업무 내용 간단 작성</h2>
+        <span class="text-[11px] text-slate-400">프로젝트를 선택하면 해당 프로젝트의 진행 이력·캘린더에도 자동 반영됩니다.</span>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 items-end text-[13px]">
+        <div class="col-span-6 md:col-span-2">
+          <label class="form-label block mb-1">날짜</label>
+          <input id="wl-date" type="date" class="form-input" />
+        </div>
+        <div class="col-span-6 md:col-span-1">
+          <label class="form-label block mb-1">작성자</label>
+          <input id="wl-author" type="text" placeholder="이름" class="form-input" />
+        </div>
+        <div class="col-span-6 md:col-span-1">
+          <label class="form-label block mb-1">구분</label>
+          <select id="wl-type" class="form-input">
+            <option>업무일지</option><option>설계</option><option>허가</option><option>감리</option><option>진행예정</option>
+          </select>
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <label class="form-label block mb-1">관련 프로젝트</label>
+          <select id="wl-project" class="form-input">
+            <option value="">일반업무 (선택안함)</option>
+          </select>
+        </div>
+        <div class="col-span-12 md:col-span-4">
+          <label class="form-label block mb-1">업무 내용</label>
+          <input id="wl-content" type="text" placeholder="오늘 진행한 업무 내용을 간단히 입력하세요" class="form-input"
+            onkeydown="if(event.key==='Enter') saveWorklog()" />
+        </div>
+        <div class="col-span-12 md:col-span-2 flex gap-1.5">
+          <button type="button" onclick="saveWorklog()" class="flex-1 bg-black hover:bg-slate-800 text-white font-bold py-1.5 rounded text-[13px] transition">
+            <span id="wl-save-btn-text">등록</span>
+          </button>
+          <button type="button" onclick="resetWorklogForm()" class="px-3 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold py-1.5 rounded text-[12px]">취소</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 필터 & 목록 -->
+    <section class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-[12px] no-print">
+          <span class="font-bold text-slate-700">조회</span>
+          <input id="wl-filter-from" type="date" onchange="renderWorklogs()" class="border border-slate-300 rounded px-2 py-1" />
+          <span class="text-slate-400">~</span>
+          <input id="wl-filter-to" type="date" onchange="renderWorklogs()" class="border border-slate-300 rounded px-2 py-1" />
+          <select id="wl-filter-type" onchange="renderWorklogs()" class="border border-slate-300 rounded px-2 py-1 bg-white">
+            <option value="">전체 구분</option>
+            <option>업무일지</option><option>설계</option><option>허가</option><option>감리</option><option>진행예정</option>
+          </select>
+          <input id="wl-filter-q" type="text" placeholder="내용/작성자/프로젝트 검색" oninput="renderWorklogs()"
+            class="border border-slate-300 rounded px-2.5 py-1 w-48" />
+          <button type="button" onclick="clearWorklogFilter()" class="text-blue-600 hover:underline font-medium ml-1">필터 초기화</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[12px] text-slate-500">총 <strong id="wl-count" class="text-slate-900">0</strong>건</span>
+          <button type="button" onclick="window.print()" class="no-print bg-[#006622] hover:bg-[#004d1a] text-white text-[12px] font-bold px-3.5 py-1.5 rounded transition">
+            인쇄 / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-[13px] text-left min-w-[850px]">
+          <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3 font-bold text-center w-28">날짜</th>
+              <th class="px-3 py-3 font-bold text-center w-24">구분</th>
+              <th class="px-3 py-3 font-bold text-center w-24">작성자</th>
+              <th class="px-4 py-3 font-bold w-56">관련 프로젝트</th>
+              <th class="px-4 py-3 font-bold">업무 내용</th>
+              <th class="px-3 py-3 font-bold text-center w-20 no-print">관리</th>
+            </tr>
+          </thead>
+          <tbody id="wl-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <script>
     const TIMELINE_STAGES = [
       "문의", "설계공모", "계약", "기본설계", "실시설계",
@@ -767,7 +863,10 @@
     const PROJECT_STATUS_OPTIONS = [...TIMELINE_STAGES, "종료"];
 
     const STORAGE_KEY = "samwoo_pm_projects_v1";
+    const WORKLOG_KEY = "samwoo_pm_worklogs_v1";
     let projects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let worklogs = JSON.parse(localStorage.getItem(WORKLOG_KEY) || "[]");
+
     let stageFilter = null;
     let searchKeyword = "";
     let managerFilter = "";
@@ -778,6 +877,7 @@
     let tempOutsources = [];
     let tempSchedules = [];
     let editingSchIdx = null;
+    let editingWlId = null;
     let activeOsTab = "설계";
     let editingOsIdx = null;
     let calYear = new Date().getFullYear();
@@ -788,6 +888,9 @@
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
     }
+    function persistWorklogs() {
+      localStorage.setItem(WORKLOG_KEY, JSON.stringify(worklogs));
+    }
 
     function switchPage(page) {
       document.getElementById("page-dashboard").classList.toggle("hidden", page !== "dashboard");
@@ -796,6 +899,7 @@
       document.getElementById("page-outsource").classList.toggle("hidden", page !== "outsource");
       document.getElementById("page-schedule").classList.toggle("hidden", page !== "schedule");
       document.getElementById("page-calendar").classList.toggle("hidden", page !== "calendar");
+      document.getElementById("page-worklog").classList.toggle("hidden", page !== "worklog");
 
       const navBtn = document.getElementById("nav-project");
       if (["projects", "detail", "outsource", "schedule"].includes(page)) {
@@ -806,12 +910,22 @@
         navBtn.classList.add("border-transparent");
       }
 
+      const wlBtn = document.getElementById("nav-worklog");
+      if (page === "worklog") {
+        wlBtn.classList.add("border-red-500", "text-red-600");
+        wlBtn.classList.remove("border-transparent");
+      } else {
+        wlBtn.classList.remove("border-red-500", "text-red-600");
+        wlBtn.classList.add("border-transparent");
+      }
+
       const calBtn = document.getElementById("nav-calendar");
       calBtn.classList.toggle("bg-blue-50", page === "calendar");
 
       if (page === "dashboard") renderDashboard();
       if (page === "projects") renderProjectsPage();
       if (page === "calendar") { updateGlobalCalFilterOptions(); renderGlobalCalendar(); }
+      if (page === "worklog") { initWorklogPage(); }
       window.scrollTo(0, 0);
     }
 
@@ -1131,7 +1245,7 @@
       switchPage("projects");
     }
 
-    // ==================== 설계예정공정표 (마일스톤 & 인쇄/PDF 포함) ====================
+    // ==================== 설계예정공정표 ====================
     function openSchedulePage() {
       document.getElementById("sch-project-code").textContent = document.getElementById("f-code").value || "코드 미입력";
       document.getElementById("sch-project-name").textContent = document.getElementById("f-name").value || "(미입력 프로젝트)";
@@ -1185,9 +1299,7 @@
 
       const item = {
         phase: document.getElementById("sch-phase").value,
-        task,
-        start,
-        end,
+        task, start, end,
         progress: Math.min(100, Math.max(0, Number(document.getElementById("sch-progress").value || 0))),
         milestone: document.getElementById("sch-milestone").checked
       };
@@ -1262,13 +1374,8 @@
       `;
 
       const phaseColors = {
-        "기획/조사": "bg-slate-500",
-        "기본설계": "bg-blue-500",
-        "심의/협의": "bg-amber-500",
-        "실시설계": "bg-indigo-500",
-        "인허가": "bg-emerald-500",
-        "착공준비": "bg-rose-500",
-        "기타": "bg-slate-400"
+        "기획/조사": "bg-slate-500", "기본설계": "bg-blue-500", "심의/협의": "bg-amber-500",
+        "실시설계": "bg-indigo-500", "인허가": "bg-emerald-500", "착공준비": "bg-rose-500", "기타": "bg-slate-400"
       };
 
       tbody.innerHTML = tempSchedules.map((s, i) => {
@@ -1308,8 +1415,7 @@
       const content = document.getElementById("pm-content").value.trim();
       if (!type && !content) return;
       tempPermits.unshift({
-        type: type || "-",
-        content: content || "-",
+        type: type || "-", content: content || "-",
         date: document.getElementById("pm-date").value,
         number: document.getElementById("pm-number").value.trim(),
         note: document.getElementById("pm-note").value.trim()
@@ -1384,9 +1490,7 @@
         title,
         cdate: document.getElementById("os-cdate").value,
         edate: document.getElementById("os-edate").value,
-        amount: amt,
-        vat: Math.round(amt * 0.1),
-        total: amt + Math.round(amt * 0.1),
+        amount: amt, vat: Math.round(amt * 0.1), total: amt + Math.round(amt * 0.1),
         note: document.getElementById("os-note").value.trim(),
         status: document.getElementById("os-status").value
       };
@@ -1443,7 +1547,7 @@
       `).join("");
     }
 
-    // ==================== 진행 이력 & 프로젝트 캘린더 (공정표 연동) ====================
+    // ==================== 진행 이력 & 프로젝트 캘린더 ====================
     function addProjectLog() {
       const text = document.getElementById("log-text").value.trim();
       if (!text) return;
@@ -1580,6 +1684,148 @@
         `;
       }
       document.getElementById("gcal-grid").innerHTML = cells;
+    }
+
+    // ==================== 업무일지 (간편 작성형) ====================
+    function initWorklogPage() {
+      const sel = document.getElementById("wl-project");
+      sel.innerHTML = `<option value="">일반업무 (선택안함)</option>` +
+        projects.map(p => `<option value="${p.id}">[${p.code || '-'}] ${p.name}</option>`).join("");
+      if (!document.getElementById("wl-date").value) {
+        document.getElementById("wl-date").value = new Date().toISOString().slice(0, 10);
+      }
+      renderWorklogs();
+    }
+
+    function resetWorklogForm() {
+      editingWlId = null;
+      document.getElementById("wl-save-btn-text").textContent = "등록";
+      document.getElementById("wl-date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("wl-type").value = "업무일지";
+      document.getElementById("wl-project").value = "";
+      document.getElementById("wl-content").value = "";
+    }
+
+    function saveWorklog() {
+      const date = document.getElementById("wl-date").value;
+      const author = document.getElementById("wl-author").value.trim() || "담당자";
+      const type = document.getElementById("wl-type").value;
+      const projectId = document.getElementById("wl-project").value;
+      const content = document.getElementById("wl-content").value.trim();
+
+      if (!content) { alert("업무 내용을 입력해 주세요."); document.getElementById("wl-content").focus(); return; }
+
+      const proj = projects.find(p => p.id === projectId);
+      const item = {
+        id: editingWlId || "wl_" + Date.now(),
+        date: date || new Date().toISOString().slice(0, 10),
+        author,
+        type,
+        projectId,
+        projectName: proj ? `[${proj.code || '-'}] ${proj.name}` : "",
+        content
+      };
+
+      if (editingWlId) {
+        const idx = worklogs.findIndex(w => w.id === editingWlId);
+        if (idx >= 0) worklogs[idx] = item;
+      } else {
+        worklogs.unshift(item);
+        // 관련 프로젝트가 선택되어 있으면 해당 프로젝트 진행 이력에도 자동 추가
+        if (proj) {
+          proj.logs = proj.logs || [];
+          proj.logs.unshift({
+            type,
+            date: item.date,
+            text: `[${author}] ${content}`
+          });
+          persist();
+        }
+      }
+
+      persistWorklogs();
+      resetWorklogForm();
+      renderWorklogs();
+    }
+
+    function editWorklog(id) {
+      const w = worklogs.find(x => x.id === id);
+      if (!w) return;
+      editingWlId = id;
+      document.getElementById("wl-save-btn-text").textContent = "수정";
+      document.getElementById("wl-date").value = w.date || "";
+      document.getElementById("wl-author").value = w.author || "";
+      document.getElementById("wl-type").value = w.type || "업무일지";
+      document.getElementById("wl-project").value = w.projectId || "";
+      document.getElementById("wl-content").value = w.content || "";
+      document.getElementById("wl-content").focus();
+    }
+
+    function deleteWorklog(id) {
+      if (!confirm("이 업무일지를 삭제하시겠습니까?")) return;
+      worklogs = worklogs.filter(w => w.id !== id);
+      persistWorklogs();
+      if (editingWlId === id) resetWorklogForm();
+      renderWorklogs();
+    }
+
+    function clearWorklogFilter() {
+      document.getElementById("wl-filter-from").value = "";
+      document.getElementById("wl-filter-to").value = "";
+      document.getElementById("wl-filter-type").value = "";
+      document.getElementById("wl-filter-q").value = "";
+      renderWorklogs();
+    }
+
+    function renderWorklogs() {
+      const from = document.getElementById("wl-filter-from").value;
+      const to = document.getElementById("wl-filter-to").value;
+      const fType = document.getElementById("wl-filter-type").value;
+      const q = document.getElementById("wl-filter-q").value.trim().toLowerCase();
+
+      const filtered = worklogs
+        .filter(w => {
+          if (from && w.date < from) return false;
+          if (to && w.date > to) return false;
+          if (fType && w.type !== fType) return false;
+          if (q && ![w.content, w.author, w.projectName, w.type].some(v => (v || "").toLowerCase().includes(q))) return false;
+          return true;
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      document.getElementById("wl-count").textContent = filtered.length;
+      const tbody = document.getElementById("wl-tbody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-14 text-center text-slate-400">등록된 업무일지가 없습니다. 위에서 간단히 입력 후 <strong>[등록]</strong>을 눌러보세요.</td></tr>`;
+        return;
+      }
+
+      const typeColors = {
+        "업무일지": "bg-slate-100 text-slate-700",
+        "설계": "bg-blue-100 text-blue-700",
+        "허가": "bg-emerald-100 text-emerald-700",
+        "감리": "bg-amber-100 text-amber-700",
+        "진행예정": "bg-rose-100 text-rose-700"
+      };
+
+      tbody.innerHTML = filtered.map(w => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3 text-center text-slate-600 whitespace-nowrap">${w.date || '-'}</td>
+          <td class="px-3 py-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${typeColors[w.type] || 'bg-slate-100 text-slate-700'}">${w.type}</span>
+          </td>
+          <td class="px-3 py-3 text-center font-medium text-slate-800 whitespace-nowrap">${w.author || '-'}</td>
+          <td class="px-4 py-3 text-slate-700">
+            ${w.projectId ? `<button type="button" onclick="openProjectDetail('${w.projectId}')" class="text-blue-700 hover:underline font-medium text-left">${w.projectName}</button>` : `<span class="text-slate-400">일반업무</span>`}
+          </td>
+          <td class="px-4 py-3 text-slate-900">${w.content}</td>
+          <td class="px-3 py-3 text-center whitespace-nowrap no-print">
+            <button type="button" onclick="editWorklog('${w.id}')" class="text-[12px] text-blue-600 hover:underline mr-2">수정</button>
+            <button type="button" onclick="deleteWorklog('${w.id}')" class="text-[12px] text-red-500 hover:underline">삭제</button>
+          </td>
+        </tr>
+      `).join("");
     }
 
     function openCategory(name) {
