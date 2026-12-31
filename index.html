@@ -955,7 +955,6 @@
           <table class="w-full text-[13px] text-left min-w-[1120px]">
             <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="px-2 py-3 font-bold text-center w-16 no-print">순서</th>
                 <th class="px-3 py-3 font-bold text-center w-12">No</th>
                 <th class="px-4 py-3 font-bold">프로젝트명 / 수입항목</th>
                 <th class="px-3 py-3 font-bold text-center w-24">청구 구분</th>
@@ -968,6 +967,7 @@
                 <th class="px-3 py-3 font-bold text-center w-24">상태</th>
                 <th class="px-3 py-3 font-bold">비고</th>
                 <th class="px-3 py-3 font-bold text-center w-20 no-print">관리</th>
+                <th class="px-2 py-3 font-bold text-center w-16 no-print">순서</th>
               </tr>
             </thead>
             <tbody id="fb-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1986,12 +1986,6 @@
       return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">미청구</span>`;
     }
 
-    function moveFeeItem(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= fees.length) return;
-      [fees[idx], fees[target]] = [fees[target], fees[idx]];
-      persistFees(); renderFeeBilling();
-    }
     function renderFeeBilling() {
       document.getElementById("fb-count").textContent = fees.length;
       document.getElementById("fb-sum-total").textContent = fees.reduce((acc, f) => acc + (f.total || 0), 0).toLocaleString();
@@ -2017,6 +2011,12 @@
             <button type="button" onclick="deleteFeeItem('${f.id}')" class="text-[12px] text-red-500 hover:underline">삭제</button>
           </td>
         </tr>`).join("") : `<tr><td colspan="13" class="py-14 text-center text-slate-400">등록된 용역비 청구 내역이 없습니다.</td></tr>`;
+    }
+    function moveFeeItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= fees.length) return;
+      [fees[idx], fees[target]] = [fees[target], fees[idx]];
+      persistFees(); renderFeeBilling();
     }
 
     function renderFeeStats() {
