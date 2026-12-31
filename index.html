@@ -955,6 +955,7 @@
           <table class="w-full text-[13px] text-left min-w-[1120px]">
             <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
               <tr>
+                <th class="px-2 py-3 font-bold text-center w-16 no-print">순서</th>
                 <th class="px-3 py-3 font-bold text-center w-12">No</th>
                 <th class="px-4 py-3 font-bold">프로젝트명 / 수입항목</th>
                 <th class="px-3 py-3 font-bold text-center w-24">청구 구분</th>
@@ -1985,11 +1986,21 @@
       return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">미청구</span>`;
     }
 
+    function moveFeeItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= fees.length) return;
+      [fees[idx], fees[target]] = [fees[target], fees[idx]];
+      persistFees(); renderFeeBilling();
+    }
     function renderFeeBilling() {
       document.getElementById("fb-count").textContent = fees.length;
       document.getElementById("fb-sum-total").textContent = fees.reduce((acc, f) => acc + (f.total || 0), 0).toLocaleString();
       document.getElementById("fb-tbody").innerHTML = fees.length ? fees.map((f, i) => `
         <tr class="hover:bg-slate-50 transition">
+          <td class="px-2 py-3 text-center whitespace-nowrap no-print">
+            <button type="button" onclick="moveFeeItem(${i}, -1)" class="px-1 text-[10px] text-slate-500 hover:text-slate-900 ${i===0?'opacity-20':''}">▲</button>
+            <button type="button" onclick="moveFeeItem(${i}, 1)" class="px-1 text-[10px] text-slate-500 hover:text-slate-900 ${i===fees.length-1?'opacity-20':''}">▼</button>
+          </td>
           <td class="px-3 py-3 text-center text-slate-500">${i+1}</td>
           <td class="px-4 py-3 font-medium text-slate-900">${f.projectName}</td>
           <td class="px-3 py-3 text-center font-semibold text-slate-700">${f.stage}</td>
@@ -2005,7 +2016,7 @@
             <button type="button" onclick="editFeeItem('${f.id}')" class="text-[12px] text-blue-600 hover:underline mr-2">수정</button>
             <button type="button" onclick="deleteFeeItem('${f.id}')" class="text-[12px] text-red-500 hover:underline">삭제</button>
           </td>
-        </tr>`).join("") : `<tr><td colspan="12" class="py-14 text-center text-slate-400">등록된 용역비 청구 내역이 없습니다.</td></tr>`;
+        </tr>`).join("") : `<tr><td colspan="13" class="py-14 text-center text-slate-400">등록된 용역비 청구 내역이 없습니다.</td></tr>`;
     }
 
     function renderFeeStats() {
