@@ -1552,11 +1552,20 @@
     }
     function editScheduleItem(idx) {
     function moveSchedule(idx, dir, e) {
-      e.stopPropagation();
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       const target = idx + dir;
       if (target < 0 || target >= tempSchedules.length) return;
-      [tempSchedules[idx], tempSchedules[target]] = [tempSchedules[target], tempSchedules[idx]];
+      const tmp = tempSchedules[idx];
+      tempSchedules[idx] = tempSchedules[target];
+      tempSchedules[target] = tmp;
+      // 만약 수정 중이던 항목이 이동했다면 editingSchIdx도 함께 업데이트
+      if (editingSchIdx === idx) editingSchIdx = target;
+      else if (editingSchIdx === target) editingSchIdx = idx;
       renderScheduleGantt();
+      renderCalendar();
     }
       editingSchIdx = idx; const it = tempSchedules[idx];
       document.getElementById("sch-phase").value = it.phase; document.getElementById("sch-task").value = it.task;
@@ -1598,9 +1607,9 @@
         const barColor = phaseColors[s.phase] || "bg-blue-500";
         const shortRange = `${s.start.slice(5)} ~ ${s.end.slice(5)}`;
         return `<tr onclick="editScheduleItem(${i})" class="hover:bg-blue-50/60 cursor-pointer transition">
-          <td class="px-1 py-2 text-center border-r border-slate-100 whitespace-nowrap no-print" onclick="event.stopPropagation()">
-            <button type="button" onclick="moveSchedule(${i}, -1, event)" class="px-1 text-[10px] text-slate-500 hover:text-slate-900 ${i===0?'opacity-20':''}">▲</button>
-            <button type="button" onclick="moveSchedule(${i}, 1, event)" class="px-1 text-[10px] text-slate-500 hover:text-slate-900 ${i===tempSchedules.length-1?'opacity-20':''}">▼</button>
+          <td class="px-1 py-2 text-center border-r border-slate-100 whitespace-nowrap no-print" onclick="event.stopPropagation();">
+            <button type="button" onclick="moveSchedule(${i}, -1, event);" ${i===0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[11px] rounded hover:bg-slate-200 ${i===0?'text-slate-300 cursor-not-allowed':'text-slate-700'}">▲</button>
+            <button type="button" onclick="moveSchedule(${i}, 1, event);" ${i===tempSchedules.length-1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[11px] rounded hover:bg-slate-200 ${i===tempSchedules.length-1?'text-slate-300 cursor-not-allowed':'text-slate-700'}">▼</button>
           </td>
           <td class="px-3 py-3 text-center font-bold text-slate-700 border-r border-slate-100">${s.phase}</td>
           <td class="px-3 py-3 font-medium text-slate-900 border-r border-slate-100">${s.milestone ? `<span class="text-rose-600 font-bold mr-1">◆</span>` : ""}${s.task}</td>
