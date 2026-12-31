@@ -404,9 +404,12 @@
               <div class="grid grid-cols-12 gap-2 no-print">
                 <input id="pm-type" type="text" placeholder="민원구분 (예: 건축허가)" class="col-span-3 form-input" />
                 <input id="pm-date" type="date" class="col-span-2 form-input" />
-                <input id="pm-number" type="text" placeholder="신고(허가)번호" class="col-span-4 form-input" />
+                <input id="pm-number" type="text" placeholder="신고(허가)번호" class="col-span-3 form-input" />
                 <input id="pm-note" type="text" placeholder="비고" class="col-span-2 form-input" />
-                <button type="button" onclick="addPermitLog()" class="col-span-1 bg-slate-800 hover:bg-slate-700 text-white text-[12px] font-bold rounded">추가</button>
+                <div class="col-span-2 flex gap-1">
+                  <button type="button" id="pm-submit-btn" onclick="addPermitLog()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-[12px] font-bold rounded">추가</button>
+                  <button type="button" id="pm-cancel-btn" onclick="resetPermitForm()" class="hidden px-2 bg-white border border-slate-300 text-slate-600 text-[11px] font-bold rounded">취소</button>
+                </div>
               </div>
               <div class="overflow-x-auto border border-slate-200 rounded">
                 <table class="w-full text-[12px] text-left">
@@ -1117,6 +1120,7 @@
     let showClosedProjects = false;
     let tempLogs = [];
     let tempPermits = [];
+    let editingPermitIdx = null;
     let tempOutsources = [];
     let tempSchedules = [];
     let editingSchIdx = null;
@@ -1615,20 +1619,46 @@
     }
 
     // ==================== 신고(허가)이력 ====================
+    function resetPermitForm() {
+      editingPermitIdx = null;
+      document.getElementById("pm-type").value = "";
+      document.getElementById("pm-date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("pm-number").value = "";
+      document.getElementById("pm-note").value = "";
+      document.getElementById("pm-submit-btn").textContent = "추가";
+      document.getElementById("pm-cancel-btn").classList.add("hidden");
+    }
     function addPermitLog() {
       const type = document.getElementById("pm-type").value.trim();
       const number = document.getElementById("pm-number").value.trim();
       if (!type && !number) return;
-      tempPermits.unshift({
+      const item = {
         type: type || "-",
         date: document.getElementById("pm-date").value,
         number: number || "-",
         note: document.getElementById("pm-note").value.trim()
-      });
-      ["pm-type","pm-number","pm-note"].forEach(id => document.getElementById(id).value = "");
+      };
+      if (editingPermitIdx !== null) tempPermits[editingPermitIdx] = item;
+      else tempPermits.unshift(item);
+      resetPermitForm();
       renderPermits();
     }
-    function deletePermitLog(idx) { tempPermits.splice(idx, 1); renderPermits(); }
+    function editPermitLog(idx) {
+      editingPermitIdx = idx;
+      const p = tempPermits[idx];
+      document.getElementById("pm-type").value = p.type === "-" ? "" : p.type;
+      document.getElementById("pm-date").value = p.date || "";
+      document.getElementById("pm-number").value = p.number === "-" ? "" : p.number;
+      document.getElementById("pm-note").value = p.note || "";
+      document.getElementById("pm-submit-btn").textContent = "수정";
+      document.getElementById("pm-cancel-btn").classList.remove("hidden");
+      document.getElementById("pm-type").focus();
+    }
+    function deletePermitLog(idx) {
+      tempPermits.splice(idx, 1);
+      if (editingPermitIdx === idx) resetPermitForm();
+      renderPermits();
+    }
     function renderPermits() {
       document.getElementById("permit-count").textContent = tempPermits.length;
       document.getElementById("permit-tbody").innerHTML = tempPermits.length ? tempPermits.map((p, i) => `
@@ -1637,7 +1667,10 @@
           <td class="px-2 py-2 text-center text-slate-500">${p.date||'-'}</td>
           <td class="px-2 py-2 text-center text-slate-600">${p.number||'-'}</td>
           <td class="px-2 py-2 text-slate-600">${p.note||'-'}</td>
-          <td class="px-2 py-2 text-center no-print"><button type="button" onclick="deletePermitLog(${i})" class="text-red-400 hover:text-red-600">×</button></td>
+          <td class="px-2 py-2 text-center whitespace-nowrap no-print">
+            <button type="button" onclick="editPermitLog(${i})" class="text-[11px] text-blue-600 hover:underline mr-1.5">수정</button>
+            <button type="button" onclick="deletePermitLog(${i})" class="text-red-400 hover:text-red-600 font-bold">×</button>
+          </td>
         </tr>`).join("") : `<tr><td colspan="5" class="py-5 text-center text-slate-400">해당 데이터가 없습니다.</td></tr>`;
     }
 
