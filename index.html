@@ -1546,6 +1546,13 @@
       resetScheduleForm(); renderScheduleGantt(); renderCalendar();
     }
     function editScheduleItem(idx) {
+    function moveSchedule(idx, dir, e) {
+      e.stopPropagation();
+      const target = idx + dir;
+      if (target < 0 || target >= tempSchedules.length) return;
+      [tempSchedules[idx], tempSchedules[target]] = [tempSchedules[target], tempSchedules[idx]];
+      renderScheduleGantt();
+    }
       editingSchIdx = idx; const it = tempSchedules[idx];
       document.getElementById("sch-phase").value = it.phase; document.getElementById("sch-task").value = it.task;
       document.getElementById("sch-start").value = it.start; document.getElementById("sch-end").value = it.end;
