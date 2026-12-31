@@ -44,7 +44,7 @@
         </a>
         <div class="h-4 w-px bg-slate-300 hidden md:block"></div>
         <nav class="hidden lg:flex items-center gap-7 text-[15px] font-bold text-slate-800 whitespace-nowrap h-16">
-          <button onclick="openCategory('알림정보')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">알림정보</button>
+          <button id="nav-notice" onclick="openNoticePage('work')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">알림정보</button>
           <button id="nav-project" onclick="switchPage('projects')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">프로젝트</button>
           <button id="nav-worklog" onclick="switchPage('worklog')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">업무일지</button>
           <button id="nav-fee" onclick="switchPage('fee')" class="h-full px-1 border-b-2 border-transparent hover:text-blue-600 transition">용역비관리</button>
@@ -127,7 +127,7 @@
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <h2 class="text-[17px] font-extrabold text-slate-900">업무게시판</h2>
-          <button onclick="openCategory('업무게시판')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-medium px-3.5 py-1 rounded-md transition">더보기</button>
+          <button onclick="openNoticePage('work')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-medium px-3.5 py-1 rounded-md transition">더보기</button>
         </div>
         <ul id="work-board-list" class="divide-y divide-slate-100 text-[13px] flex-1 flex flex-col justify-center">
           <li class="py-10 text-center text-slate-400 text-[13px]">등록된 게시물이 없습니다.</li>
@@ -137,7 +137,7 @@
       <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5 flex flex-col">
         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <h2 class="text-[17px] font-extrabold text-slate-900">사내공지게시판</h2>
-          <button onclick="openCategory('사내공지게시판')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-medium px-3.5 py-1 rounded-md transition">더보기</button>
+          <button onclick="openNoticePage('company')" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-medium px-3.5 py-1 rounded-md transition">더보기</button>
         </div>
         <ul id="notice-board-list" class="divide-y divide-slate-100 text-[13px] flex-1 flex flex-col justify-center">
           <li class="py-10 text-center text-slate-400 text-[13px]">등록된 공지사항이 없습니다.</li>
