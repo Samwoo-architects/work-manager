@@ -396,7 +396,7 @@
               </div>
             </div>
 
-            <!-- 신고(허가)이력 (신고(허가)번호 너비 1.5배 확대 / 비고 축소) -->
+            <!-- 신고(허가)이력 -->
             <div class="space-y-2 pt-2">
               <div class="flex items-center justify-between">
                 <div class="font-bold text-[14px] text-slate-800">신고(허가)이력 (<span id="permit-count">0</span>건)</div>
@@ -857,7 +857,7 @@
     </section>
   </main>
 
-  <!-- ==================== 8. 용역비관리 화면 (법인계좌 / 개인계좌 구분 포함) ==================== -->
+  <!-- ==================== 8. 용역비관리 화면 (법인/개인계좌 + 프로젝트 외 수입) ==================== -->
   <main id="page-fee" class="hidden max-w-[1600px] w-full mx-auto px-6 py-5 space-y-5 flex-1">
     <div class="flex items-center justify-between no-print">
       <div class="flex items-center gap-3">
@@ -886,8 +886,12 @@
 
         <div class="grid grid-cols-12 gap-2.5 text-[13px] items-end">
           <div class="col-span-12 md:col-span-3">
-            <label class="form-label block mb-1">프로젝트</label>
-            <select id="fb-project" class="form-input"><option value="">프로젝트 선택</option></select>
+            <label class="form-label block mb-1">프로젝트 / 수입 항목</label>
+            <select id="fb-project" onchange="toggleCustomFeeProject()" class="form-input">
+              <option value="">프로젝트 선택</option>
+            </select>
+            <input id="fb-custom-project" type="text" placeholder="예: 법규검토 자문료, 기타 수입"
+              class="hidden form-input mt-1.5" />
           </div>
           <div class="col-span-6 md:col-span-2">
             <label class="form-label block mb-1">청구 구분</label>
@@ -949,7 +953,7 @@
             <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
               <tr>
                 <th class="px-3 py-3 font-bold text-center w-12">No</th>
-                <th class="px-4 py-3 font-bold">프로젝트명</th>
+                <th class="px-4 py-3 font-bold">프로젝트명 / 수입항목</th>
                 <th class="px-3 py-3 font-bold text-center w-24">청구 구분</th>
                 <th class="px-3 py-3 font-bold text-center w-24">계좌 구분</th>
                 <th class="px-3 py-3 font-bold text-right w-28">공급가액</th>
@@ -1027,7 +1031,7 @@
           <table class="w-full text-[13px] text-left min-w-[750px]">
             <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3 font-bold">프로젝트명</th>
+                <th class="px-4 py-3 font-bold">프로젝트명 / 수입항목</th>
                 <th class="px-4 py-3 font-bold text-right">계약금액(VAT포함)</th>
                 <th class="px-4 py-3 font-bold text-right">청구 합계</th>
                 <th class="px-4 py-3 font-bold text-right">입금 합계</th>
@@ -1054,7 +1058,7 @@
           <select id="fs-status" onchange="renderFeeSales()" class="border border-slate-300 rounded px-2 py-1 bg-white">
             <option value="">전체 상태</option><option value="입금완료">입금완료</option><option value="청구완료">청구완료</option><option value="미청구">미청구</option>
           </select>
-          <input id="fs-q" type="text" placeholder="프로젝트/구분/비고 검색" oninput="renderFeeSales()" class="border border-slate-300 rounded px-2.5 py-1 w-48" />
+          <input id="fs-q" type="text" placeholder="프로젝트/수입항목/비고 검색" oninput="renderFeeSales()" class="border border-slate-300 rounded px-2.5 py-1 w-48" />
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="exportFeesCSV()" class="bg-[#006622] hover:bg-[#004d1a] text-white text-[12px] font-bold px-4 py-1.5 rounded">EXCEL</button>
@@ -1072,7 +1076,7 @@
             <thead class="bg-[#fafafa] text-slate-800 border-b border-slate-200">
               <tr>
                 <th class="px-3 py-3 font-bold text-center w-28">일자</th>
-                <th class="px-4 py-3 font-bold">프로젝트명</th>
+                <th class="px-4 py-3 font-bold">프로젝트명 / 수입항목</th>
                 <th class="px-3 py-3 font-bold text-center w-24">구분</th>
                 <th class="px-3 py-3 font-bold text-center w-24">계좌 구분</th>
                 <th class="px-3 py-3 font-bold text-right w-28">공급가액</th>
@@ -1612,293 +1616,4 @@
       ["os-title","os-cdate","os-edate","os-amount","os-total","os-note"].forEach(id => document.getElementById(id).value = ""); document.getElementById("os-status").value = "발주중";
     }
     function saveOutsourceItem() {
-      const title = document.getElementById("os-title").value.trim(); if (!title) { alert("외주건명을 입력해 주세요."); return; }
-      const amt = Number(document.getElementById("os-amount").value || 0);
-      const item = { category: document.getElementById("os-category").value, company: document.getElementById("os-company").value.trim(), orderType: document.getElementById("os-order-type").value, serviceType: document.getElementById("os-service-type").value, title, cdate: document.getElementById("os-cdate").value, edate: document.getElementById("os-edate").value, amount: amt, vat: Math.round(amt * 0.1), total: amt + Math.round(amt * 0.1), note: document.getElementById("os-note").value.trim(), status: document.getElementById("os-status").value };
-      if (editingOsIdx !== null) tempOutsources[editingOsIdx] = item; else tempOutsources.push(item);
-      resetOutsourceForm(); renderOutsourceList();
-    }
-    function editOutsourceItem(idx) {
-      editingOsIdx = idx; const it = tempOutsources[idx];
-      document.getElementById("os-category").value = it.category; document.getElementById("os-company").value = it.company || ""; document.getElementById("os-order-type").value = it.orderType; document.getElementById("os-service-type").value = it.serviceType; document.getElementById("os-title").value = it.title; document.getElementById("os-cdate").value = it.cdate; document.getElementById("os-edate").value = it.edate; document.getElementById("os-amount").value = it.amount || ""; calcOsVat(); document.getElementById("os-note").value = it.note; document.getElementById("os-status").value = it.status;
-    }
-    function deleteOutsourceItem() { if (editingOsIdx === null) { alert("삭제할 항목을 목록에서 선택하세요."); return; } tempOutsources.splice(editingOsIdx, 1); resetOutsourceForm(); renderOutsourceList(); }
-    function renderOutsourceList() {
-      const code = document.getElementById("f-code").value || "-", pname = document.getElementById("f-name").value || "(미입력 프로젝트)";
-      const filtered = tempOutsources.map((it, idx) => ({ ...it, idx })).filter(it => it.category === activeOsTab);
-      document.getElementById("os-tbody").innerHTML = filtered.length ? filtered.map((it, i) => `<tr onclick="editOutsourceItem(${it.idx})" class="hover:bg-blue-50 cursor-pointer"><td class="px-3 py-2 text-center">${i+1}</td><td class="px-3 py-2 text-center">${code}</td><td class="px-3 py-2">${pname}</td><td class="px-3 py-2 text-center">${it.orderType}</td><td class="px-3 py-2 text-center">${it.serviceType}</td><td class="px-3 py-2 font-medium text-blue-700">${it.title}</td><td class="px-3 py-2 text-right">${(it.amount||0).toLocaleString()}</td><td class="px-3 py-2 text-right">${(it.vat||0).toLocaleString()}</td><td class="px-3 py-2 text-right font-semibold">${(it.total||0).toLocaleString()}</td><td class="px-3 py-2 text-center">${it.cdate||'-'}</td><td class="px-3 py-2 text-center">${it.edate||'-'}</td><td class="px-3 py-2 text-center">${it.status}</td></tr>`).join("") : `<tr><td colspan="12" class="py-8 text-center text-slate-400">등록된 ${activeOsTab} 외주 내역이 없습니다.</td></tr>`;
-    }
-
-    function addProjectLog() {
-      const text = document.getElementById("log-text").value.trim(); if (!text) return;
-      tempLogs.unshift({ type: document.getElementById("log-type").value, date: document.getElementById("log-date").value, text });
-      document.getElementById("log-text").value = ""; renderLogs(); renderCalendar();
-    }
-    function deleteLog(idx) { tempLogs.splice(idx, 1); renderLogs(); renderCalendar(); }
-    function renderLogs() {
-      document.getElementById("log-count").textContent = tempLogs.length;
-      document.getElementById("log-tbody").innerHTML = tempLogs.length ? tempLogs.map((l, i) => `<tr class="hover:bg-slate-50"><td class="px-2 py-2 text-center font-medium text-slate-600">${l.type}</td><td class="px-2 py-2 text-center text-slate-500 whitespace-nowrap">${l.date||'-'}</td><td class="px-2 py-2 text-slate-800">${l.text}</td><td class="px-2 py-2 text-center no-print"><button type="button" onclick="deleteLog(${i})" class="text-red-400 hover:text-red-600">×</button></td></tr>`).join("") : `<tr><td colspan="4" class="py-6 text-center text-slate-400">등록된 진행 이력이 없습니다.</td></tr>`;
-    }
-
-    function moveCalMonth(diff) { calMonth += diff; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
-    function resetCalToday() { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); renderCalendar(); }
-    function renderCalendar() {
-      document.getElementById("cal-title").textContent = `${calYear}년 ${calMonth + 1}월`;
-      const firstDay = new Date(calYear, calMonth, 1).getDay(), lastDate = new Date(calYear, calMonth + 1, 0).getDate(), todayStr = new Date().toISOString().slice(0, 10);
-      let cells = ""; for (let i = 0; i < firstDay; i++) cells += `<div class="h-16 border-r border-b border-slate-200 bg-slate-50/50"></div>`;
-      for (let d = 1; d <= lastDate; d++) {
-        const ds = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const dayLogs = tempLogs.filter(l => l.date === ds), daySch = tempSchedules.filter(s => s.start === ds || s.end === ds);
-        const dow = (firstDay + d - 1) % 7, colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
-        const badges = [
-          ...daySch.map(s => s.milestone && s.end === ds ? `<div class="text-[9px] truncate bg-rose-100 text-rose-700 font-bold px-1 rounded mt-0.5">◆ ${s.task}</div>` : `<div class="text-[9px] truncate bg-emerald-100 text-emerald-800 px-1 rounded mt-0.5">${s.start===ds?"[시작]":"[종료]"} ${s.task}</div>`),
-          ...dayLogs.map(l => `<div class="text-[9px] truncate bg-blue-100 text-blue-800 px-1 rounded mt-0.5">${l.text}</div>`)
-        ];
-        cells += `<div class="h-16 p-1 border-r border-b border-slate-200 ${ds===todayStr?'bg-amber-50':'bg-white'} overflow-hidden"><div class="text-[11px] font-bold ${colorClass}">${d}</div>${badges.slice(0,2).join("")}</div>`;
-      }
-      document.getElementById("cal-grid").innerHTML = cells;
-    }
-
-    function moveGlobalCal(diff) { gcalMonth += diff; if (gcalMonth < 0) { gcalMonth = 11; gcalYear--; } if (gcalMonth > 11) { gcalMonth = 0; gcalYear++; } renderGlobalCalendar(); }
-    function resetGlobalCalToday() { const now = new Date(); gcalYear = now.getFullYear(); gcalMonth = now.getMonth(); renderGlobalCalendar(); }
-    function updateGlobalCalFilterOptions() {
-      const sel = document.getElementById("gcal-project-filter"), cur = sel.value;
-      sel.innerHTML = `<option value="ALL">전체 프로젝트 (${projects.length})</option>` + projects.map(p => `<option value="${p.id}">[${p.code||'-'}] ${p.name}</option>`).join("");
-      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
-    }
-    function renderGlobalCalendar() {
-      document.getElementById("gcal-title").textContent = `${gcalYear}년 ${gcalMonth + 1}월`;
-      const filterId = document.getElementById("gcal-project-filter").value;
-      const targetProjects = filterId === "ALL" ? projects : projects.filter(p => p.id === filterId);
-      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay(), lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate(), todayStr = new Date().toISOString().slice(0, 10);
-      let cells = ""; for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[110px] border-r border-b border-slate-200 bg-slate-50/50"></div>`;
-      for (let d = 1; d <= lastDate; d++) {
-        const ds = `${gcalYear}-${String(gcalMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const dow = (firstDay + d - 1) % 7, colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
-        const events = [];
-        targetProjects.forEach(p => {
-          (p.schedules || []).forEach(s => {
-            if (s.milestone && s.end === ds) events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-1.5 py-0.5 rounded mt-1">◆ [${p.name}] ${s.task}</div>`);
-            else if (s.start === ds || s.end === ds) events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded mt-1">[${s.start===ds?"시작":"종료"}] ${p.name} - ${s.task}</div>`);
-          });
-        });
-        cells += `<div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 ${ds===todayStr?'bg-amber-50':'bg-white'}"><div class="text-[12px] font-bold ${colorClass}">${d}</div>${events.join("")}</div>`;
-      }
-      document.getElementById("gcal-grid").innerHTML = cells;
-    }
-
-    // ==================== 업무일지 ====================
-    function initWorklogPage() {
-      const sel = document.getElementById("wl-project");
-      sel.innerHTML = `<option value="">일반업무 (선택안함)</option>` + projects.map(p => `<option value="${p.id}">[${p.code||'-'}] ${p.name}</option>`).join("");
-      if (!document.getElementById("wl-date").value) document.getElementById("wl-date").value = new Date().toISOString().slice(0, 10);
-      renderWorklogs();
-    }
-    function resetWorklogForm() {
-      editingWlId = null; document.getElementById("wl-save-btn-text").textContent = "등록";
-      document.getElementById("wl-date").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("wl-type").value = "업무일지"; document.getElementById("wl-project").value = ""; document.getElementById("wl-content").value = "";
-    }
-    function saveWorklog() {
-      const date = document.getElementById("wl-date").value, author = document.getElementById("wl-author").value.trim() || "담당자";
-      const type = document.getElementById("wl-type").value, projectId = document.getElementById("wl-project").value, content = document.getElementById("wl-content").value.trim();
-      if (!content) { alert("업무 내용을 입력해 주세요."); return; }
-      const proj = projects.find(p => p.id === projectId);
-      const item = { id: editingWlId || "wl_" + Date.now(), date: date || new Date().toISOString().slice(0, 10), author, type, projectId, projectName: proj ? `[${proj.code||'-'}] ${proj.name}` : "", content };
-      if (editingWlId) { const idx = worklogs.findIndex(w => w.id === editingWlId); if (idx >= 0) worklogs[idx] = item; }
-      else {
-        worklogs.unshift(item);
-        if (proj) { proj.logs = proj.logs || []; proj.logs.unshift({ type, date: item.date, text: `[${author}] ${content}` }); persist(); }
-      }
-      persistWorklogs(); resetWorklogForm(); renderWorklogs();
-    }
-    function editWorklog(id) {
-      const w = worklogs.find(x => x.id === id); if (!w) return;
-      editingWlId = id; document.getElementById("wl-save-btn-text").textContent = "수정";
-      document.getElementById("wl-date").value = w.date || ""; document.getElementById("wl-author").value = w.author || ""; document.getElementById("wl-type").value = w.type || "업무일지"; document.getElementById("wl-project").value = w.projectId || ""; document.getElementById("wl-content").value = w.content || ""; document.getElementById("wl-content").focus();
-    }
-    function deleteWorklog(id) {
-      if (!confirm("이 업무일지를 삭제하시겠습니까?")) return;
-      worklogs = worklogs.filter(w => w.id !== id); persistWorklogs(); if (editingWlId === id) resetWorklogForm(); renderWorklogs();
-    }
-    function clearWorklogFilter() { ["wl-filter-from","wl-filter-to","wl-filter-type","wl-filter-q"].forEach(id => document.getElementById(id).value = ""); renderWorklogs(); }
-    function renderWorklogs() {
-      const from = document.getElementById("wl-filter-from").value, to = document.getElementById("wl-filter-to").value, fType = document.getElementById("wl-filter-type").value, q = document.getElementById("wl-filter-q").value.trim().toLowerCase();
-      const filtered = worklogs.filter(w => {
-        if (from && w.date < from) return false; if (to && w.date > to) return false; if (fType && w.type !== fType) return false;
-        if (q && ![w.content, w.author, w.projectName, w.type].some(v => (v || "").toLowerCase().includes(q))) return false; return true;
-      }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      document.getElementById("wl-count").textContent = filtered.length;
-      const typeColors = { "업무일지":"bg-slate-100 text-slate-700","설계":"bg-blue-100 text-blue-700","허가":"bg-emerald-100 text-emerald-700","감리":"bg-amber-100 text-amber-700","진행예정":"bg-rose-100 text-rose-700" };
-      document.getElementById("wl-tbody").innerHTML = filtered.length ? filtered.map(w => `<tr class="hover:bg-slate-50 transition"><td class="px-4 py-3 text-center text-slate-600 whitespace-nowrap">${w.date||'-'}</td><td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${typeColors[w.type]||'bg-slate-100 text-slate-700'}">${w.type}</span></td><td class="px-3 py-3 text-center font-medium text-slate-800 whitespace-nowrap">${w.author||'-'}</td><td class="px-4 py-3 text-slate-700">${w.projectId ? `<button type="button" onclick="openProjectDetail('${w.projectId}')" class="text-blue-700 hover:underline font-medium text-left">${w.projectName}</button>` : `<span class="text-slate-400">일반업무</span>`}</td><td class="px-4 py-3 text-slate-900">${w.content}</td><td class="px-3 py-3 text-center whitespace-nowrap no-print"><button type="button" onclick="editWorklog('${w.id}')" class="text-[12px] text-blue-600 hover:underline mr-2">수정</button><button type="button" onclick="deleteWorklog('${w.id}')" class="text-[12px] text-red-500 hover:underline">삭제</button></td></tr>`).join("") : `<tr><td colspan="6" class="py-14 text-center text-slate-400">등록된 업무일지가 없습니다.</td></tr>`;
-    }
-
-    // ==================== 용역비관리 (법인계좌: VAT 10% / 개인계좌: VAT 0원) ====================
-    function initFeePage() {
-      const sel = document.getElementById("fb-project");
-      sel.innerHTML = `<option value="">프로젝트 선택</option>` + projects.map(p => `<option value="${p.id}">[${p.code||'-'}] ${p.name}</option>`).join("");
-      if (!document.getElementById("fb-bill-date").value) document.getElementById("fb-bill-date").value = new Date().toISOString().slice(0, 10);
-      switchFeeTab(activeFeeTab);
-    }
-    function switchFeeTab(tab) {
-      activeFeeTab = tab;
-      const labels = { billing: "매출 청구 관리", stats: "매출 통계", sales: "매출 관리" };
-      document.getElementById("fee-breadcrumb").textContent = labels[tab];
-      ["billing","stats","sales"].forEach(t => {
-        document.getElementById(`fee-panel-${t}`).classList.toggle("hidden", t !== tab);
-        document.getElementById(`fee-tab-${t}`).className = t === tab ? "px-6 py-2.5 text-[14px] font-bold border-b-2 border-slate-900 text-slate-900 bg-white rounded-t-lg" : "px-6 py-2.5 text-[14px] font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
-      });
-      if (tab === "billing") renderFeeBilling(); if (tab === "stats") renderFeeStats(); if (tab === "sales") renderFeeSales();
-    }
-    function calcFeeVat() {
-      const amt = Number(document.getElementById("fb-amount").value || 0);
-      const account = document.getElementById("fb-account").value;
-      const vat = account === "개인계좌" ? 0 : Math.round(amt * 0.1);
-      document.getElementById("fb-total").value = amt ? (amt + vat).toLocaleString() : "";
-    }
-    function resetFeeForm() {
-      editingFeeId = null; document.getElementById("fb-save-btn-text").textContent = "등록";
-      document.getElementById("fb-project").value = ""; document.getElementById("fb-stage").value = "계약금"; document.getElementById("fb-account").value = "법인계좌";
-      document.getElementById("fb-amount").value = ""; document.getElementById("fb-total").value = "";
-      document.getElementById("fb-status").value = "미청구"; document.getElementById("fb-bill-date").value = new Date().toISOString().slice(0, 10); document.getElementById("fb-pay-date").value = ""; document.getElementById("fb-note").value = "";
-    }
-    function saveFeeItem() {
-      const projectId = document.getElementById("fb-project").value;
-      const amount = Number(document.getElementById("fb-amount").value || 0);
-      if (!projectId) { alert("프로젝트를 선택해 주세요."); return; }
-      if (!amount) { alert("공급가액을 입력해 주세요."); return; }
-
-      const proj = projects.find(p => p.id === projectId);
-      const account = document.getElementById("fb-account").value;
-      const vat = account === "개인계좌" ? 0 : Math.round(amount * 0.1);
-
-      const item = {
-        id: editingFeeId || "fee_" + Date.now(),
-        projectId,
-        projectName: proj ? `[${proj.code||'-'}] ${proj.name}` : "",
-        stage: document.getElementById("fb-stage").value,
-        account,
-        amount,
-        vat,
-        total: amount + vat,
-        status: document.getElementById("fb-status").value,
-        billDate: document.getElementById("fb-bill-date").value,
-        payDate: document.getElementById("fb-pay-date").value,
-        note: document.getElementById("fb-note").value.trim()
-      };
-      if (editingFeeId) {
-        const idx = fees.findIndex(f => f.id === editingFeeId);
-        if (idx >= 0) fees[idx] = item;
-      } else {
-        fees.unshift(item);
-      }
-      persistFees();
-      resetFeeForm();
-      renderFeeBilling();
-    }
-    function editFeeItem(id) {
-      const f = fees.find(x => x.id === id); if (!f) return;
-      editingFeeId = id; document.getElementById("fb-save-btn-text").textContent = "수정";
-      document.getElementById("fb-project").value = f.projectId; document.getElementById("fb-stage").value = f.stage;
-      document.getElementById("fb-account").value = f.account || "법인계좌";
-      document.getElementById("fb-amount").value = f.amount; calcFeeVat();
-      document.getElementById("fb-status").value = f.status; document.getElementById("fb-bill-date").value = f.billDate || ""; document.getElementById("fb-pay-date").value = f.payDate || ""; document.getElementById("fb-note").value = f.note || "";
-    }
-    function deleteFeeItem(id) { if (!confirm("이 청구 내역을 삭제하시겠습니까?")) return; fees = fees.filter(f => f.id !== id); persistFees(); if (editingFeeId === id) resetFeeForm(); renderFeeBilling(); }
-    function statusBadge(status) {
-      if (status === "입금완료") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">입금완료</span>`;
-      if (status === "청구완료") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">청구완료</span>`;
-      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">미청구</span>`;
-    }
-    function renderFeeBilling() {
-      document.getElementById("fb-count").textContent = fees.length;
-      document.getElementById("fb-sum-total").textContent = fees.reduce((acc, f) => acc + (f.total || 0), 0).toLocaleString();
-      document.getElementById("fb-tbody").innerHTML = fees.length ? fees.map((f, i) => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-3 py-3 text-center text-slate-500">${i+1}</td>
-          <td class="px-4 py-3 font-medium text-slate-900">${f.projectName}</td>
-          <td class="px-3 py-3 text-center font-semibold text-slate-700">${f.stage}</td>
-          <td class="px-3 py-3 text-center">${accountBadge(f.account || "법인계좌")}</td>
-          <td class="px-3 py-3 text-right">${(f.amount||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-right text-slate-500">${(f.vat||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-right font-bold text-slate-900">${(f.total||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-center text-slate-600">${f.billDate||'-'}</td>
-          <td class="px-3 py-3 text-center text-slate-600">${f.payDate||'-'}</td>
-          <td class="px-3 py-3 text-center">${statusBadge(f.status)}</td>
-          <td class="px-3 py-3 text-slate-600 text-[12px]">${f.note||'-'}</td>
-          <td class="px-3 py-3 text-center whitespace-nowrap no-print">
-            <button type="button" onclick="editFeeItem('${f.id}')" class="text-[12px] text-blue-600 hover:underline mr-2">수정</button>
-            <button type="button" onclick="deleteFeeItem('${f.id}')" class="text-[12px] text-red-500 hover:underline">삭제</button>
-          </td>
-        </tr>`).join("") : `<tr><td colspan="12" class="py-14 text-center text-slate-400">등록된 용역비 청구 내역이 없습니다.</td></tr>`;
-    }
-    function renderFeeStats() {
-      const totalContract = projects.reduce((acc, p) => { const a = Number(p.dAmount || 0); return acc + a + Math.round(a * 0.1); }, 0);
-      const totalBilled = fees.filter(f => f.status === "청구완료" || f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
-      const totalPaid = fees.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
-      const totalUnpaid = fees.filter(f => f.status === "청구완료").reduce((s, f) => s + (f.total || 0), 0);
-      const paidCorp = fees.filter(f => f.status === "입금완료" && (f.account || "법인계좌") === "법인계좌").reduce((s, f) => s + (f.total || 0), 0);
-      const paidPersonal = fees.filter(f => f.status === "입금완료" && f.account === "개인계좌").reduce((s, f) => s + (f.total || 0), 0);
-
-      document.getElementById("st-contract").textContent = totalContract.toLocaleString() + "원";
-      document.getElementById("st-billed").textContent = totalBilled.toLocaleString() + "원";
-      document.getElementById("st-paid").textContent = totalPaid.toLocaleString() + "원";
-      document.getElementById("st-unpaid").textContent = totalUnpaid.toLocaleString() + "원";
-      document.getElementById("st-paid-corp").textContent = paidCorp.toLocaleString() + "원";
-      document.getElementById("st-paid-personal").textContent = paidPersonal.toLocaleString() + "원";
-
-      const year = document.getElementById("st-year").value, mBilled = Array(12).fill(0), mPaid = Array(12).fill(0);
-      fees.forEach(f => { const dStr = f.status === "입금완료" ? (f.payDate || f.billDate) : f.billDate; if (!dStr || !dStr.startsWith(year)) return; const m = Number(dStr.slice(5, 7)) - 1; if (m >= 0 && m < 12) { if (f.status === "입금완료") mPaid[m] += f.total || 0; else if (f.status === "청구완료") mBilled[m] += f.total || 0; } });
-      const maxVal = Math.max(1, ...mBilled.map((v, i) => v + mPaid[i]));
-      document.getElementById("st-monthly-bars").innerHTML = Array.from({ length: 12 }, (_, i) => {
-        const bH = Math.round((mBilled[i] / maxVal) * 140), pH = Math.round((mPaid[i] / maxVal) * 140);
-        return `<div class="flex flex-col items-center justify-end h-full"><div class="flex items-end gap-1 h-[145px]"><div class="w-3 bg-blue-500 rounded-t transition-all" style="height:${bH}px" title="청구완료: ${mBilled[i].toLocaleString()}원"></div><div class="w-3 bg-emerald-500 rounded-t transition-all" style="height:${pH}px" title="입금완료: ${mPaid[i].toLocaleString()}원"></div></div><div class="text-[11px] font-bold text-slate-600 mt-2">${i+1}월</div></div>`;
-      }).join("");
-      document.getElementById("st-project-tbody").innerHTML = projects.length ? projects.map(p => {
-        const a = Number(p.dAmount || 0), contract = a + Math.round(a * 0.1), pf = fees.filter(f => f.projectId === p.id);
-        const billed = pf.filter(f => f.status !== "미청구").reduce((s, f) => s + (f.total || 0), 0), paid = pf.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
-        const unpaid = Math.max(0, billed - paid), rate = contract > 0 ? Math.min(100, Math.round((paid / contract) * 100)) : 0;
-        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-medium text-slate-900">[${p.code||'-'}] ${p.name}</td><td class="px-4 py-3 text-right">${contract.toLocaleString()}</td><td class="px-4 py-3 text-right text-blue-700 font-medium">${billed.toLocaleString()}</td><td class="px-4 py-3 text-right text-emerald-700 font-bold">${paid.toLocaleString()}</td><td class="px-4 py-3 text-right text-rose-600">${unpaid.toLocaleString()}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${rate}%"></div></div><span class="text-[11px] font-bold w-8 text-right">${rate}%</span></div></td></tr>`;
-      }).join("") : `<tr><td colspan="6" class="py-10 text-center text-slate-400">등록된 프로젝트가 없습니다.</td></tr>`;
-    }
-    function renderFeeSales() {
-      const from = document.getElementById("fs-from").value, to = document.getElementById("fs-to").value, accFilter = document.getElementById("fs-account").value, status = document.getElementById("fs-status").value, q = document.getElementById("fs-q").value.trim().toLowerCase();
-      const filtered = fees.filter(f => {
-        const d = f.status === "입금완료" ? (f.payDate || f.billDate) : f.billDate;
-        if (from && d && d < from) return false; if (to && d && d > to) return false;
-        if (accFilter && (f.account || "법인계좌") !== accFilter) return false;
-        if (status && f.status !== status) return false;
-        if (q && ![f.projectName, f.stage, f.account, f.note].some(v => (v || "").toLowerCase().includes(q))) return false;
-        return true;
-      });
-      document.getElementById("fs-count").textContent = filtered.length;
-      document.getElementById("fs-sum").textContent = filtered.reduce((s, f) => s + (f.total || 0), 0).toLocaleString();
-      document.getElementById("fs-tbody").innerHTML = filtered.length ? filtered.map(f => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-3 text-center text-slate-600">${(f.status==="입금완료"?(f.payDate||f.billDate):f.billDate)||'-'}</td>
-          <td class="px-4 py-3 font-medium text-slate-900">${f.projectName}</td>
-          <td class="px-3 py-3 text-center">${f.stage}</td>
-          <td class="px-3 py-3 text-center">${accountBadge(f.account || "법인계좌")}</td>
-          <td class="px-3 py-3 text-right">${(f.amount||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-right text-slate-500">${(f.vat||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-right font-bold text-slate-900">${(f.total||0).toLocaleString()}</td>
-          <td class="px-3 py-3 text-center">${statusBadge(f.status)}</td>
-          <td class="px-4 py-3 text-slate-600 text-[12px]">${f.note||'-'}</td>
-        </tr>`).join("") : `<tr><td colspan="9" class="py-12 text-center text-slate-400">조회된 매출 내역이 없습니다.</td></tr>`;
-    }
-    function exportFeesCSV() {
-      if (!fees.length) { alert("내보낼 매출 내역이 없습니다."); return; }
-      const headers = ["프로젝트명","청구구분","계좌구분","공급가액","부가세","합계","청구일","입금(예정)일","상태","비고"];
-      const rows = fees.map(f => [f.projectName, f.stage, f.account || "법인계좌", f.amount, f.vat, f.total, f.billDate, f.payDate, f.status, f.note].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
-      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "삼우건축사사무소_용역비매출내역.csv"; a.click();
-    }
-
-    function openCategory(name) {
-      alert(`[${name}] 카테고리 화면은 다음 단계에서 순차적으로 제작할 예정입니다.`);
-    }
-
-    renderDashboard();
-  </script>
-</body>
-</html>
+      const title = document.getElementById("os-title").value.trim(); if (!title) { alert("외주건
