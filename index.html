@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>(주)삼우건축사사무소 업무 관리 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     body {
@@ -1235,10 +1236,72 @@
     let gcalYear = new Date().getFullYear();
     let gcalMonth = new Date().getMonth();
 
-    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); }
-    function persistWorklogs() { localStorage.setItem(WORKLOG_KEY, JSON.stringify(worklogs)); }
-    function persistFees() { localStorage.setItem(FEE_KEY, JSON.stringify(fees)); }
-    function persistNotices() { localStorage.setItem(NOTICE_KEY, JSON.stringify(notices)); }
+// ==================== Supabase 클라우드 동기화 ====================
+    const SUPABASE_URL = "여기에_PROJECT_URL_입력";
+    const SUPABASE_ANON_KEY = "여기에_ANON_PUBLIC_KEY_입력";
+    const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let syncTimer = null;
+    function scheduleCloudSave() {
+      if (!sb) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        const payload = { projects, worklogs, fees, notices };
+        const { error } = await sb
+          .from("samwoo_app_data")
+          .upsert({ id: "main", data: payload, updated_at: new Date().toISOString() });
+        if (error) console.error("클라우드 저장 실패:", error.message);
+      }, 300);
+    }
+
+    async function loadFromCloud() {
+      if (!sb) return;
+      const { data, error } = await sb
+        .from("samwoo_app_data")
+        .select("data")
+        .eq("id", "main")
+        .maybeSingle();
+
+      if (error) {
+        console.error("클라우드 불러오기 실패:", error.message);
+        return;
+      }
+
+      if (data && data.data) {
+        projects = data.data.projects || [];
+        worklogs = data.data.worklogs || [];
+        fees = data.data.fees || [];
+        notices = data.data.notices || [];
+        // 로컬 백업도 최신화
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+        localStorage.setItem(WORKLOG_KEY, JSON.stringify(worklogs));
+        localStorage.setItem(FEE_KEY, JSON.stringify(fees));
+        localStorage.setItem(NOTICE_KEY, JSON.stringify(notices));
+        renderDashboard();
+      } else if (projects.length || worklogs.length || fees.length || notices.length) {
+        // 클라우드가 비어 있고 현재 PC에 데이터가 있으면 최초 업로드
+        scheduleCloudSave();
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      scheduleCloudSave();
+    }
+    function persistWorklogs() {
+      localStorage.setItem(WORKLOG_KEY, JSON.stringify(worklogs));
+      scheduleCloudSave();
+    }
+    function persistFees() {
+      localStorage.setItem(FEE_KEY, JSON.stringify(fees));
+      scheduleCloudSave();
+    }
+    function persistNotices() {
+      localStorage.setItem(NOTICE_KEY, JSON.stringify(notices));
+      scheduleCloudSave();
+    }
 
     function formatOfficer(p) {
       if (!p.officerName && !p.officerPhone) return "-";
@@ -2470,6 +2533,7 @@
     }
 
     renderDashboard();
+    loadFromCloud();
   </script>
 </body>
 </html>
