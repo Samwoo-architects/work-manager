@@ -1856,12 +1856,16 @@
     }
 
     // ==================== 용역비관리 (법인계좌: VAT 10% / 개인계좌: VAT 0원 / 프로젝트 외 수입) ====================
+    function sortByProjectCodeDesc(a, b) {
+      return (b.code || "").localeCompare(a.code || "", "ko", { numeric: true });
+    }
     function initFeePage() {
       const sel = document.getElementById("fb-project");
+      const sortedProjects = [...projects].sort(sortByProjectCodeDesc);
       sel.innerHTML =
         `<option value="">프로젝트 선택</option>` +
         `<option value="__ETC__">프로젝트 외 수입 (직접 입력)</option>` +
-        projects.map(p => `<option value="${p.id}">[${p.code || '-'}] ${p.name}</option>`).join("");
+        sortedProjects.map(p => `<option value="${p.id}">[${p.code || '-'}] ${p.name}</option>`).join("");
       if (!document.getElementById("fb-bill-date").value) {
         document.getElementById("fb-bill-date").value = new Date().toISOString().slice(0, 10);
       }
@@ -2080,7 +2084,7 @@
           <td class="px-4 py-3 text-center text-[11px] text-slate-400">-</td>
         </tr>` : "";
 
-      const projectRows = projects.map(p => {
+      const projectRows = [...projects].sort(sortByProjectCodeDesc).map(p => {
         const a = Number(p.dAmount || 0);
         const contract = a + Math.round(a * 0.1);
         const pf = fees.filter(f => f.projectId === p.id);
@@ -2116,11 +2120,18 @@
       const from = document.getElementById("fs-from").value, to = document.getElementById("fs-to").value, accFilter = document.getElementById("fs-account").value, status = document.getElementById("fs-status").value, q = document.getElementById("fs-q").value.trim().toLowerCase();
       const filtered = fees.filter(f => {
         const d = f.status === "입금완료" ? (f.payDate || f.billDate) : f.billDate;
-        if (from && d && d < from) return false; if (to && d && d > to) return false;
+        if (from && d && d < from) return false;
+        if (to && d && d > to) return false;
         if (accFilter && (f.account || "법인계좌") !== accFilter) return false;
         if (status && f.status !== status) return false;
         if (q && ![f.projectName, f.stage, f.account, f.note].some(v => (v || "").toLowerCase().includes(q))) return false;
         return true;
+      }).sort((a, b) => {
+        const pa = projects.find(p => p.id === a.projectId);
+        const pb = projects.find(p => p.id === b.projectId);
+        const codeA = pa ? (pa.code || "") : "";
+        const codeB = pb ? (pb.code || "") : "";
+        return codeB.localeCompare(codeA, "ko", { numeric: true });
       });
       document.getElementById("fs-count").textContent = filtered.length;
       document.getElementById("fs-sum").textContent = filtered.reduce((s, f) => s + (f.total || 0), 0).toLocaleString();
