@@ -1785,26 +1785,49 @@
     function resetGlobalCalToday() { const now = new Date(); gcalYear = now.getFullYear(); gcalMonth = now.getMonth(); renderGlobalCalendar(); }
     function updateGlobalCalFilterOptions() {
       const sel = document.getElementById("gcal-project-filter"), cur = sel.value;
-      sel.innerHTML = `<option value="ALL">전체 프로젝트 (${projects.length})</option>` + projects.map(p => `<option value="${p.id}">[${p.code||'-'}] ${p.name}</option>`).join("");
+      const activeProjects = projects
+        .filter(p => p.status !== "종료")
+        .sort((a, b) => (b.code || "").localeCompare(a.code || "", "ko", { numeric: true }));
+      sel.innerHTML = `<option value="ALL">전체 프로젝트 (${activeProjects.length})</option>` +
+        activeProjects.map(p => `<option value="${p.id}">[${p.code || '-'}] ${p.name}</option>`).join("");
       if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+      else sel.value = "ALL";
     }
     function renderGlobalCalendar() {
       document.getElementById("gcal-title").textContent = `${gcalYear}년 ${gcalMonth + 1}월`;
       const filterId = document.getElementById("gcal-project-filter").value;
-      const targetProjects = filterId === "ALL" ? projects : projects.filter(p => p.id === filterId);
-      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay(), lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate(), todayStr = new Date().toISOString().slice(0, 10);
-      let cells = ""; for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[110px] border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      const activeProjects = projects.filter(p => p.status !== "종료");
+      const targetProjects = filterId === "ALL" ? activeProjects : activeProjects.filter(p => p.id === filterId);
+      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay();
+      const lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<div class="min-h-[110px] border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      }
       for (let d = 1; d <= lastDate; d++) {
-        const ds = `${gcalYear}-${String(gcalMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const dow = (firstDay + d - 1) % 7, colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
+        const ds = `${gcalYear}-${String(gcalMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const isToday = ds === todayStr;
+        const dow = (firstDay + d - 1) % 7;
+        const colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
+
+        const dateBadge = isToday
+          ? `<div class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500 text-white text-[12px] font-bold">${d}</div>`
+          : `<div class="text-[12px] font-bold ${colorClass}">${d}</div>`;
+
         const events = [];
         targetProjects.forEach(p => {
           (p.schedules || []).forEach(s => {
-            if (s.milestone && s.end === ds) events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-1.5 py-0.5 rounded mt-1">◆ [${p.name}] ${s.task}</div>`);
-            else if (s.start === ds || s.end === ds) events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded mt-1">[${s.start===ds?"시작":"종료"}] ${p.name} - ${s.task}</div>`);
+            if (s.milestone && s.end === ds) {
+              events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-1.5 py-0.5 rounded mt-1">◆ [${p.name}] ${s.task}</div>`);
+            } else if (s.start === ds || s.end === ds) {
+              events.push(`<div onclick="openProjectDetail('${p.id}')" class="cursor-pointer text-[10px] truncate bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded mt-1">[${s.start === ds ? "시작" : "종료"}] ${p.name} - ${s.task}</div>`);
+            }
           });
         });
-        cells += `<div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 ${ds===todayStr?'bg-amber-50':'bg-white'}"><div class="text-[12px] font-bold ${colorClass}">${d}</div>${events.join("")}</div>`;
+
+        cells += `<div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 bg-white">${dateBadge}${events.join("")}</div>`;
       }
       document.getElementById("gcal-grid").innerHTML = cells;
     }
