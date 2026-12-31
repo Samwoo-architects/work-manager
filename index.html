@@ -1683,25 +1683,59 @@
     }
     function calcOsVat() { const amt = Number(document.getElementById("os-amount").value || 0); document.getElementById("os-total").value = amt ? (amt + Math.round(amt * 0.1)).toLocaleString() : ""; }
     function resetOutsourceForm() {
-      editingOsIdx = null; document.getElementById("os-category").value = activeOsTab; document.getElementById("os-order-type").value = "자사발주"; document.getElementById("os-service-type").value = "건축설계";
-      ["os-title","os-cdate","os-edate","os-amount","os-total","os-note"].forEach(id => document.getElementById(id).value = ""); document.getElementById("os-status").value = "발주중";
+      editingOsIdx = null;
+      document.getElementById("os-category").value = activeOsTab;
+      document.getElementById("os-order-type").value = "자사발주";
+      document.getElementById("os-service-type").value = "건축설계";
+      ["os-company","os-person","os-phone","os-email","os-title","os-cdate","os-edate","os-amount","os-total","os-note"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("os-status").value = "발주중";
     }
     function saveOutsourceItem() {
-      const title = document.getElementById("os-title").value.trim(); if (!title) { alert("외주건명을 입력해 주세요."); return; }
+      const company = document.getElementById("os-company").value.trim();
+      const title = document.getElementById("os-title").value.trim();
+      if (!company) { alert("외주업체명을 입력해 주세요."); document.getElementById("os-company").focus(); return; }
+      if (!title) { alert("외주건명을 입력해 주세요."); document.getElementById("os-title").focus(); return; }
       const amt = Number(document.getElementById("os-amount").value || 0);
-      const item = { category: document.getElementById("os-category").value, company: document.getElementById("os-company").value.trim(), orderType: document.getElementById("os-order-type").value, serviceType: document.getElementById("os-service-type").value, title, cdate: document.getElementById("os-cdate").value, edate: document.getElementById("os-edate").value, amount: amt, vat: Math.round(amt * 0.1), total: amt + Math.round(amt * 0.1), note: document.getElementById("os-note").value.trim(), status: document.getElementById("os-status").value };
+      const item = {
+        category: document.getElementById("os-category").value,
+        company, person: document.getElementById("os-person").value.trim(),
+        phone: document.getElementById("os-phone").value.trim(), email: document.getElementById("os-email").value.trim(),
+        orderType: document.getElementById("os-order-type").value, serviceType: document.getElementById("os-service-type").value,
+        title, cdate: document.getElementById("os-cdate").value, edate: document.getElementById("os-edate").value,
+        amount: amt, vat: Math.round(amt * 0.1), total: amt + Math.round(amt * 0.1),
+        note: document.getElementById("os-note").value.trim(), status: document.getElementById("os-status").value
+      };
       if (editingOsIdx !== null) tempOutsources[editingOsIdx] = item; else tempOutsources.push(item);
       resetOutsourceForm(); renderOutsourceList();
     }
     function editOutsourceItem(idx) {
       editingOsIdx = idx; const it = tempOutsources[idx];
-      document.getElementById("os-category").value = it.category; document.getElementById("os-company").value = it.company || ""; document.getElementById("os-order-type").value = it.orderType; document.getElementById("os-service-type").value = it.serviceType; document.getElementById("os-title").value = it.title; document.getElementById("os-cdate").value = it.cdate; document.getElementById("os-edate").value = it.edate; document.getElementById("os-amount").value = it.amount || ""; calcOsVat(); document.getElementById("os-note").value = it.note; document.getElementById("os-status").value = it.status;
+      document.getElementById("os-category").value = it.category;
+      document.getElementById("os-company").value = it.company || ""; document.getElementById("os-person").value = it.person || "";
+      document.getElementById("os-phone").value = it.phone || ""; document.getElementById("os-email").value = it.email || "";
+      document.getElementById("os-order-type").value = it.orderType; document.getElementById("os-service-type").value = it.serviceType;
+      document.getElementById("os-title").value = it.title; document.getElementById("os-cdate").value = it.cdate;
+      document.getElementById("os-edate").value = it.edate; document.getElementById("os-amount").value = it.amount || "";
+      calcOsVat(); document.getElementById("os-note").value = it.note; document.getElementById("os-status").value = it.status;
     }
-    function deleteOutsourceItem() { if (editingOsIdx === null) { alert("삭제할 항목을 목록에서 선택하세요."); return; } tempOutsources.splice(editingOsIdx, 1); resetOutsourceForm(); renderOutsourceList(); }
     function renderOutsourceList() {
-      const code = document.getElementById("f-code").value || "-", pname = document.getElementById("f-name").value || "(미입력 프로젝트)";
       const filtered = tempOutsources.map((it, idx) => ({ ...it, idx })).filter(it => it.category === activeOsTab);
-      document.getElementById("os-tbody").innerHTML = filtered.length ? filtered.map((it, i) => `<tr onclick="editOutsourceItem(${it.idx})" class="hover:bg-blue-50 cursor-pointer"><td class="px-3 py-2 text-center">${i+1}</td><td class="px-3 py-2 text-center">${code}</td><td class="px-3 py-2">${pname}</td><td class="px-3 py-2 text-center">${it.orderType}</td><td class="px-3 py-2 text-center">${it.serviceType}</td><td class="px-3 py-2 font-medium text-blue-700">${it.title}</td><td class="px-3 py-2 text-right">${(it.amount||0).toLocaleString()}</td><td class="px-3 py-2 text-right">${(it.vat||0).toLocaleString()}</td><td class="px-3 py-2 text-right font-semibold">${(it.total||0).toLocaleString()}</td><td class="px-3 py-2 text-center">${it.cdate||'-'}</td><td class="px-3 py-2 text-center">${it.edate||'-'}</td><td class="px-3 py-2 text-center">${it.status}</td></tr>`).join("") : `<tr><td colspan="12" class="py-8 text-center text-slate-400">등록된 ${activeOsTab} 외주 내역이 없습니다.</td></tr>`;
+      document.getElementById("os-tbody").innerHTML = filtered.length ? filtered.map((it, i) => `
+        <tr onclick="editOutsourceItem(${it.idx})" class="hover:bg-blue-50 cursor-pointer">
+          <td class="px-3 py-2 text-center">${i+1}</td>
+          <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${it.company||'-'}</td>
+          <td class="px-3 py-2 text-center whitespace-nowrap">${it.person||'-'}</td>
+          <td class="px-3 py-2 text-center text-slate-600 whitespace-nowrap">${it.phone||'-'}</td>
+          <td class="px-3 py-2 text-center">${it.orderType}</td>
+          <td class="px-3 py-2 text-center">${it.serviceType}</td>
+          <td class="px-3 py-2 font-medium text-blue-700">${it.title}</td>
+          <td class="px-3 py-2 text-right">${(it.amount||0).toLocaleString()}</td>
+          <td class="px-3 py-2 text-right">${(it.vat||0).toLocaleString()}</td>
+          <td class="px-3 py-2 text-right font-semibold">${(it.total||0).toLocaleString()}</td>
+          <td class="px-3 py-2 text-center">${it.cdate||'-'}</td>
+          <td class="px-3 py-2 text-center">${it.edate||'-'}</td>
+          <td class="px-3 py-2 text-center">${it.status}</td>
+        </tr>`).join("") : `<tr><td colspan="13" class="py-8 text-center text-slate-400">등록된 ${activeOsTab} 외주 내역이 없습니다.</td></tr>`;
     }
 
     function addProjectLog() {
