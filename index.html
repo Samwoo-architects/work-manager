@@ -387,8 +387,20 @@
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div><label class="form-label block mb-0.5">계약번호</label><input id="f-d-cnum" type="text" placeholder="계약번호" class="form-input" /></div>
                 <div><label class="form-label block mb-0.5">설계용역사</label><input id="f-d-company" type="text" placeholder="(주)삼우건축사사무소" class="form-input" /></div>
-                <div><label class="form-label block mb-0.5">계약금액(원)</label><input id="f-d-amount" type="number" oninput="calcDesignVat()" placeholder="0" class="form-input text-right" /></div>
-                <div><label class="form-label block mb-0.5">부가세 / 합계</label><input id="f-d-total" type="text" readonly placeholder="0" class="form-input text-right bg-slate-100 font-semibold" /></div>
+                <div>
+                  <div class="flex items-center justify-between mb-0.5">
+                    <label class="form-label">계약금액(원)</label>
+                    <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 cursor-pointer">
+                      <input id="f-d-vat-include" type="checkbox" checked onchange="calcDesignVat()" class="rounded border-slate-300 text-blue-600" />
+                      부가세 포함
+                    </label>
+                  </div>
+                  <input id="f-d-amount" type="number" oninput="calcDesignVat()" placeholder="0" class="form-input text-right" />
+                </div>
+                <div>
+                  <label class="form-label block mb-0.5">합계 금액</label>
+                  <input id="f-d-total" type="text" readonly placeholder="0" class="form-input text-right bg-slate-100 font-semibold" />
+                </div>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <div><label class="form-label block mb-0.5">계약일자</label><input id="f-d-cdate" type="date" class="form-input" /></div>
@@ -1609,6 +1621,7 @@
       document.getElementById("f-d-cnum").value = p?.dCnum || "";
       document.getElementById("f-d-company").value = p?.dCompany || "(주)삼우건축사사무소";
       document.getElementById("f-d-amount").value = p?.dAmount || "";
+      document.getElementById("f-d-vat-include").checked = p?.dVatInclude !== false;
       calcDesignVat();
       document.getElementById("f-d-cdate").value = p?.dCdate || "";
       document.getElementById("f-d-sdate").value = p?.dSdate || "";
@@ -1654,7 +1667,10 @@
 
     function calcDesignVat() {
       const amt = Number(document.getElementById("f-d-amount").value || 0);
-      document.getElementById("f-d-total").value = amt ? (amt + Math.round(amt * 0.1)).toLocaleString() : "";
+      const vatEl = document.getElementById("f-d-vat-include");
+      const includeVat = vatEl ? vatEl.checked : true;
+      const vat = includeVat ? Math.round(amt * 0.1) : 0;
+      document.getElementById("f-d-total").value = amt ? (amt + vat).toLocaleString() : "";
     }
 
     function saveProject() {
@@ -1685,6 +1701,7 @@
         dCnum: document.getElementById("f-d-cnum").value.trim(),
         dCompany: document.getElementById("f-d-company").value.trim(),
         dAmount: document.getElementById("f-d-amount").value,
+        dVatInclude: document.getElementById("f-d-vat-include").checked,
         dCdate: document.getElementById("f-d-cdate").value,
         dSdate: document.getElementById("f-d-sdate").value,
         dEdate: document.getElementById("f-d-edate").value,
