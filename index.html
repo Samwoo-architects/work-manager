@@ -1218,6 +1218,7 @@
     let editingId = null;
     let detailFavorite = false;
     let showClosedProjects = false;
+    let closedYearFilter = "ALL";
     let tempLogs = [];
     let tempPermits = [];
     let editingPermitIdx = null;
@@ -1439,6 +1440,13 @@
       renderProjectsPage();
     }
 
+    function changeClosedYearFilter(val, e) {
+      if (e) e.stopPropagation();
+      closedYearFilter = val;
+      showClosedProjects = true; // 연도를 선택하면 자동으로 펼쳐서 보여줌
+      renderProjectsPage();
+    }
+
     function renderProjectsPage() {
       renderTimeline("pm-timeline");
       document.getElementById("pm-stage-filter-info").classList.toggle("hidden", !stageFilter);
@@ -1497,20 +1505,52 @@
         html += normals.map(rowHtml).join("");
       }
       if (closed.length) {
+        // 프로젝트 코드 앞 4자리(연도) 목록 추출 (최신 연도순)
+        const yearSet = new Set();
+        closed.forEach(p => {
+          const m = (p.code || "").match(/^(\d{4})/);
+          if (m) yearSet.add(m[1]);
+        });
+        const years = [...yearSet].sort((a, b) => b.localeCompare(a));
+
+        // 내림차순 정렬 + 선택된 연도 필터링
+        const sortedClosed = [...closed].sort((a, b) =>
+          (b.code || "").localeCompare(a.code || "", "ko", { numeric: true })
+        );
+        const filteredClosed = closedYearFilter === "ALL"
+          ? sortedClosed
+          : sortedClosed.filter(p => (p.code || "").startsWith(closedYearFilter));
+
+        const yearOptions =
+          `<option value="ALL" ${closedYearFilter === "ALL" ? "selected" : ""}>전체 연도 (${closed.length})</option>` +
+          years.map(y => {
+            const cnt = closed.filter(p => (p.code || "").startsWith(y)).length;
+            return `<option value="${y}" ${closedYearFilter === y ? "selected" : ""}>${y}년 (${cnt})</option>`;
+          }).join("");
+
         html += `
           <tr onclick="toggleClosedProjects()" class="bg-slate-100 hover:bg-slate-200 cursor-pointer transition select-none">
             <td colspan="11" class="px-4 py-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-[13px] text-slate-700">3. 종료 프로젝트 (${closed.length})</span>
-                <span class="px-2.5 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded text-slate-700 no-print">
-                  ${showClosedProjects ? '닫기 ▲' : '열기 ▼'}
-                </span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-[13px] text-slate-700">3. 종료 프로젝트 (${filteredClosed.length}${closedYearFilter === "ALL" ? "" : ` / 전체 ${closed.length}`})</span>
+                <div class="flex items-center gap-2 no-print" onclick="event.stopPropagation()">
+                  <select onchange="changeClosedYearFilter(this.value, event)" class="border border-slate-300 rounded px-2 py-0.5 text-[12px] bg-white font-semibold text-slate-700">
+                    ${yearOptions}
+                  </select>
+                  <button type="button" onclick="toggleClosedProjects()" class="px-2.5 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded text-slate-700">
+                    ${showClosedProjects ? '닫기 ▲' : '열기 ▼'}
+                  </button>
+                </div>
               </div>
             </td>
-          </tr>
-        `;
+          </tr>`;
+
         if (showClosedProjects) {
-          html += closed.map(rowHtml).join("");
+          if (filteredClosed.length) {
+            html += filteredClosed.map(rowHtml).join("");
+          } else {
+            html += `<tr><td colspan="11" class="py-6 text-center text-slate-400 text-[12px]">선택한 연도에 종료된 프로젝트가 없습니다.</td></tr>`;
+          }
         }
       }
       tbody.innerHTML = html;
