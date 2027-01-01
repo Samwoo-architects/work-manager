@@ -2326,61 +2326,72 @@
     }
 
     function renderFeeStats() {
-      let contractVat = 0;   // 부가세 포함 체크된 프로젝트 계약 합계
-      let contractNoVat = 0; // 부가세 미포함 체크된 프로젝트 계약 합계
+      let contractVat = 0;
+      let contractNoVat = 0;
       projects.forEach(p => {
         const a = Number(p.dAmount || 0);
         if (!a) return;
-        const includeVat = p.dVatInclude !== false;
-        if (includeVat) contractVat += a + Math.round(a * 0.1);
+        if (p.dVatInclude !== false) contractVat += a + Math.round(a * 0.1);
         else contractNoVat += a;
       });
       const totalContract = contractVat + contractNoVat;
 
-      // 프로젝트 외 수입(기타수입) 별도 집계
       const etcAll = fees.filter(f => f.projectId === "__ETC__");
-      const etcTotal = etcAll.reduce((s, f) => s + (f.total || 0), 0);
+      const etcTotal = etcAll.reduce((s, f) => s + Number(f.total || 0), 0);
 
-      // 총 청구액 / 입금액 / 미수금 (프로젝트 기준 + 전체 기준 구분용)
-      const totalBilled = fees.filter(f => f.status === "청구완료" || f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
-      const totalPaid = fees.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
-      const totalUnpaid = fees.filter(f => f.status === "청구완료").reduce((s, f) => s + (f.total || 0), 0);
-      const paidCorp = fees.filter(f => f.status === "입금완료" && (f.account || "법인계좌") === "법인계좌").reduce((s, f) => s + (f.total || 0), 0);
-      const paidPersonal = fees.filter(f => f.status === "입금완료" && f.account === "개인계좌").reduce((s, f) => s + (f.total || 0), 0);
+      const totalBilled = fees.filter(f => f.status === "청구완료" || f.status === "입금완료").reduce((s, f) => s + Number(f.total || 0), 0);
+      const totalPaid = fees.filter(f => f.status === "입금완료").reduce((s, f) => s + Number(f.total || 0), 0);
+      const totalUnpaid = fees.filter(f => f.status === "청구완료").reduce((s, f) => s + Number(f.total || 0), 0);
+      const paidCorp = fees.filter(f => f.status === "입금완료" && (f.account || "법인계좌") === "법인계좌").reduce((s, f) => s + Number(f.total || 0), 0);
+      const paidPersonal = fees.filter(f => f.status === "입금완료" && f.account === "개인계좌").reduce((s, f) => s + Number(f.total || 0), 0);
 
-      document.getElementById("st-contract").textContent = totalContract.toLocaleString() + "원";
-      document.getElementById("st-contract-vat").textContent = contractVat.toLocaleString() + "원";
-      document.getElementById("st-contract-novat").textContent = contractNoVat.toLocaleString() + "원";
-      document.getElementById("st-etc-total").textContent = etcTotal.toLocaleString() + "원";
-      document.getElementById("st-billed").textContent = totalBilled.toLocaleString() + "원";
-      document.getElementById("st-paid").textContent = totalPaid.toLocaleString() + "원";
-      document.getElementById("st-unpaid").textContent = totalUnpaid.toLocaleString() + "원";
-      document.getElementById("st-paid-corp").textContent = paidCorp.toLocaleString() + "원";
-      document.getElementById("st-paid-personal").textContent = paidPersonal.toLocaleString() + "원";
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText("st-contract", totalContract.toLocaleString() + "원");
+      setText("st-contract-vat", contractVat.toLocaleString() + "원");
+      setText("st-contract-novat", contractNoVat.toLocaleString() + "원");
+      setText("st-etc-total", etcTotal.toLocaleString() + "원");
+      setText("st-billed", totalBilled.toLocaleString() + "원");
+      setText("st-paid", totalPaid.toLocaleString() + "원");
+      setText("st-unpaid", totalUnpaid.toLocaleString() + "원");
+      setText("st-paid-corp", paidCorp.toLocaleString() + "원");
+      setText("st-paid-personal", paidPersonal.toLocaleString() + "원");
 
-      const year = document.getElementById("st-year").value, mBilled = Array(12).fill(0), mPaid = Array(12).fill(0);
+      const yearEl = document.getElementById("st-year");
+      const year = yearEl ? yearEl.value : String(new Date().getFullYear());
+      const mBilled = Array(12).fill(0);
+      const mPaid = Array(12).fill(0);
       fees.forEach(f => {
         const dStr = f.status === "입금완료" ? (f.payDate || f.billDate) : f.billDate;
         if (!dStr || !dStr.startsWith(year)) return;
         const m = Number(dStr.slice(5, 7)) - 1;
         if (m >= 0 && m < 12) {
-          if (f.status === "입금완료") mPaid[m] += f.total || 0;
-          else if (f.status === "청구완료") mBilled[m] += f.total || 0;
+          if (f.status === "입금완료") mPaid[m] += Number(f.total || 0);
+          else if (f.status === "청구완료") mBilled[m] += Number(f.total || 0);
         }
       });
-      const maxVal = Math.max(1, ...mBilled.map((v, i) => v + mPaid[i]));
-      document.getElementById("st-monthly-bars").innerHTML = Array.from({ length: 12 }, (_, i) => {
-        const bH = Math.round((mBilled[i] / maxVal) * 140), pH = Math.round((mPaid[i] / maxVal) * 140);
-        return `<div class="flex flex-col items-center justify-end h-full"><div class="flex items-end gap-1 h-[145px]"><div class="w-3 bg-blue-500 rounded-t transition-all" style="height:${bH}px" title="청구완료: ${mBilled[i].toLocaleString()}원"></div><div class="w-3 bg-emerald-500 rounded-t transition-all" style="height:${pH}px" title="입금완료: ${mPaid[i].toLocaleString()}원"></div></div><div class="text-[11px] font-bold text-slate-600 mt-2">${i+1}월</div></div>`;
-      }).join("");
 
-      const etcFees = fees.filter(f => f.projectId === "__ETC__");
-      const etcBilled = etcFees.filter(f => f.status !== "미청구").reduce((s, f) => s + (f.total || 0), 0);
-      const etcPaid = etcFees.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
+      const barsEl = document.getElementById("st-monthly-bars");
+      if (barsEl) {
+        const maxVal = Math.max(1, ...mBilled.map((v, i) => v + mPaid[i]));
+        barsEl.innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const bH = Math.round((mBilled[i] / maxVal) * 140);
+          const pH = Math.round((mPaid[i] / maxVal) * 140);
+          return `<div class="flex flex-col items-center justify-end h-full">
+            <div class="flex items-end gap-1 h-[145px]">
+              <div class="w-3 bg-blue-500 rounded-t transition-all" style="height:${bH}px" title="청구완료: ${mBilled[i].toLocaleString()}원"></div>
+              <div class="w-3 bg-emerald-500 rounded-t transition-all" style="height:${pH}px" title="입금완료: ${mPaid[i].toLocaleString()}원"></div>
+            </div>
+            <div class="text-[11px] font-bold text-slate-600 mt-2">${i + 1}월</div>
+          </div>`;
+        }).join("");
+      }
+
+      const etcBilled = etcAll.filter(f => f.status !== "미청구").reduce((s, f) => s + Number(f.total || 0), 0);
+      const etcPaid = etcAll.filter(f => f.status === "입금완료").reduce((s, f) => s + Number(f.total || 0), 0);
       const etcUnpaid = Math.max(0, etcBilled - etcPaid);
-      const etcRow = etcFees.length ? `
+      const etcRow = etcAll.length ? `
         <tr class="bg-slate-50/70">
-          <td class="px-4 py-3 font-bold text-slate-700">[기타] 프로젝트 외 수입 (${etcFees.length}건)</td>
+          <td class="px-4 py-3 font-bold text-slate-700">[기타] 프로젝트 외 수입 (${etcAll.length}건)</td>
           <td class="px-4 py-3 text-right text-slate-400">-</td>
           <td class="px-4 py-3 text-right text-blue-700 font-medium">${etcBilled.toLocaleString()}</td>
           <td class="px-4 py-3 text-right text-emerald-700 font-bold">${etcPaid.toLocaleString()}</td>
@@ -2393,17 +2404,14 @@
         const includeVat = p.dVatInclude !== false;
         const contract = includeVat ? (a + Math.round(a * 0.1)) : a;
         const pf = fees.filter(f => f.projectId === p.id);
-        const billed = pf.filter(f => f.status !== "미청구").reduce((s, f) => s + (f.total || 0), 0);
-        const paid = pf.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
+        const billed = pf.filter(f => f.status !== "미청구").reduce((s, f) => s + Number(f.total || 0), 0);
+        const paid = pf.filter(f => f.status === "입금완료").reduce((s, f) => s + Number(f.total || 0), 0);
         const unpaid = Math.max(0, billed - paid);
         const rate = contract > 0 ? Math.min(100, Math.round((paid / contract) * 100)) : 0;
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium text-slate-900">[${p.code || '-'}] ${p.name}</td>
-            <td class="px-4 py-3 text-right">
-              ${contract.toLocaleString()}
-              <span class="text-[10px] ${includeVat ? 'text-blue-600' : 'text-slate-400'} ml-0.5">${includeVat ? '(VAT포함)' : '(VAT별도)'}</span>
-            </td>
+            <td class="px-4 py-3 text-right">${contract.toLocaleString()} <span class="text-[10px] ${includeVat ? 'text-blue-600' : 'text-slate-400'} ml-0.5">${includeVat ? '(VAT포함)' : '(VAT별도)'}</span></td>
             <td class="px-4 py-3 text-right text-blue-700 font-medium">${billed.toLocaleString()}</td>
             <td class="px-4 py-3 text-right text-emerald-700 font-bold">${paid.toLocaleString()}</td>
             <td class="px-4 py-3 text-right text-rose-600">${unpaid.toLocaleString()}</td>
@@ -2418,10 +2426,12 @@
           </tr>`;
       }).join("");
 
-      document.getElementById("st-project-tbody").innerHTML =
-        (projectRows || etcRow)
+      const tbodyEl = document.getElementById("st-project-tbody");
+      if (tbodyEl) {
+        tbodyEl.innerHTML = (projectRows || etcRow)
           ? (projectRows + etcRow)
           : `<tr><td colspan="6" class="py-10 text-center text-slate-400">등록된 프로젝트가 없습니다.</td></tr>`;
+      }
     }
 
     function renderFeeSales() {
