@@ -999,8 +999,22 @@
           <div id="st-contract" class="text-[22px] font-extrabold text-slate-900">0원</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
-          <div class="text-[12px] font-bold text-blue-600 mb-1">총 청구액 (청구+입금완료)</div>
-          <div id="st-billed" class="text-[22px] font-extrabold text-blue-700">0원</div>
+          <div class="text-[12px] font-bold text-slate-500 mb-1">총 계약금액 (프로젝트 합계)</div>
+          <div id="st-contract" class="text-[20px] font-extrabold text-slate-900">0원</div>
+          <div class="mt-2 pt-2 border-t border-slate-100 space-y-0.5 text-[11px] text-slate-600">
+            <div class="flex justify-between">
+              <span>부가세 포함(법인 등)</span>
+              <strong id="st-contract-vat" class="text-blue-700">0원</strong>
+            </div>
+            <div class="flex justify-between">
+              <span>부가세 미포함</span>
+              <strong id="st-contract-novat" class="text-slate-800">0원</strong>
+            </div>
+            <div class="flex justify-between text-amber-700 pt-0.5 border-t border-dashed border-slate-200">
+              <span>기타수입 (프로젝트 외)</span>
+              <strong id="st-etc-total">0원</strong>
+            </div>
+          </div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
           <div class="text-[12px] font-bold text-emerald-600 mb-1">총 입금액 (수금완료)</div>
@@ -2312,7 +2326,22 @@
     }
 
     function renderFeeStats() {
-      const totalContract = projects.reduce((acc, p) => { const a = Number(p.dAmount || 0); return acc + a + Math.round(a * 0.1); }, 0);
+      let contractVat = 0;   // 부가세 포함 체크된 프로젝트 계약 합계
+      let contractNoVat = 0; // 부가세 미포함 체크된 프로젝트 계약 합계
+      projects.forEach(p => {
+        const a = Number(p.dAmount || 0);
+        if (!a) return;
+        const includeVat = p.dVatInclude !== false;
+        if (includeVat) contractVat += a + Math.round(a * 0.1);
+        else contractNoVat += a;
+      });
+      const totalContract = contractVat + contractNoVat;
+
+      // 프로젝트 외 수입(기타수입) 별도 집계
+      const etcAll = fees.filter(f => f.projectId === "__ETC__");
+      const etcTotal = etcAll.reduce((s, f) => s + (f.total || 0), 0);
+
+      // 총 청구액 / 입금액 / 미수금 (프로젝트 기준 + 전체 기준 구분용)
       const totalBilled = fees.filter(f => f.status === "청구완료" || f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
       const totalPaid = fees.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
       const totalUnpaid = fees.filter(f => f.status === "청구완료").reduce((s, f) => s + (f.total || 0), 0);
@@ -2320,6 +2349,9 @@
       const paidPersonal = fees.filter(f => f.status === "입금완료" && f.account === "개인계좌").reduce((s, f) => s + (f.total || 0), 0);
 
       document.getElementById("st-contract").textContent = totalContract.toLocaleString() + "원";
+      document.getElementById("st-contract-vat").textContent = contractVat.toLocaleString() + "원";
+      document.getElementById("st-contract-novat").textContent = contractNoVat.toLocaleString() + "원";
+      document.getElementById("st-etc-total").textContent = etcTotal.toLocaleString() + "원";
       document.getElementById("st-billed").textContent = totalBilled.toLocaleString() + "원";
       document.getElementById("st-paid").textContent = totalPaid.toLocaleString() + "원";
       document.getElementById("st-unpaid").textContent = totalUnpaid.toLocaleString() + "원";
@@ -2358,7 +2390,8 @@
 
       const projectRows = [...projects].sort(sortByProjectCodeDesc).map(p => {
         const a = Number(p.dAmount || 0);
-        const contract = a + Math.round(a * 0.1);
+        const includeVat = p.dVatInclude !== false;
+        const contract = includeVat ? (a + Math.round(a * 0.1)) : a;
         const pf = fees.filter(f => f.projectId === p.id);
         const billed = pf.filter(f => f.status !== "미청구").reduce((s, f) => s + (f.total || 0), 0);
         const paid = pf.filter(f => f.status === "입금완료").reduce((s, f) => s + (f.total || 0), 0);
@@ -2367,7 +2400,10 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium text-slate-900">[${p.code || '-'}] ${p.name}</td>
-            <td class="px-4 py-3 text-right">${contract.toLocaleString()}</td>
+            <td class="px-4 py-3 text-right">
+              ${contract.toLocaleString()}
+              <span class="text-[10px] ${includeVat ? 'text-blue-600' : 'text-slate-400'} ml-0.5">${includeVat ? '(VAT포함)' : '(VAT별도)'}</span>
+            </td>
             <td class="px-4 py-3 text-right text-blue-700 font-medium">${billed.toLocaleString()}</td>
             <td class="px-4 py-3 text-right text-emerald-700 font-bold">${paid.toLocaleString()}</td>
             <td class="px-4 py-3 text-right text-rose-600">${unpaid.toLocaleString()}</td>
