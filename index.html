@@ -2001,19 +2001,25 @@
       const filterId = document.getElementById("gcal-project-filter").value;
       const activeProjects = projects.filter(p => p.status !== "종료");
       const targetProjects = filterId === "ALL" ? activeProjects : activeProjects.filter(p => p.id === filterId);
-      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay();
-      const lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate();
+
+      const firstDay = new Date(gcalYear, gcalMonth, 1).getDay(); // 이번 달 1일의 요일 (0=일)
+      const lastDate = new Date(gcalYear, gcalMonth + 1, 0).getDate(); // 이번 달 말일
+      const prevLastDate = new Date(gcalYear, gcalMonth, 0).getDate(); // 이전 달 말일
       const todayStr = new Date().toISOString().slice(0, 10);
 
-      let cells = "";
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div class="min-h-[110px] border-r border-b border-slate-200 bg-slate-50/50"></div>`;
-      }
-      for (let d = 1; d <= lastDate; d++) {
-        const ds = `${gcalYear}-${String(gcalMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      // 특정 날짜 셀을 생성하는 내부 함수
+      const makeCell = (year, monthIndex, day, isCurrentMonth) => {
+        const y = new Date(year, monthIndex, day).getFullYear();
+        const m = new Date(year, monthIndex, day).getMonth();
+        const d = new Date(year, monthIndex, day).getDate();
+        const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const isToday = ds === todayStr;
-        const dow = (firstDay + d - 1) % 7;
-        const colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
+        const dow = new Date(y, m, d).getDay();
+
+        let colorClass = "text-slate-400";
+        if (isCurrentMonth) {
+          colorClass = dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-slate-700";
+        }
 
         const dateBadge = isToday
           ? `<div class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500 text-white text-[12px] font-bold">${d}</div>`
@@ -2030,8 +2036,31 @@
           });
         });
 
-        cells += `<div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 bg-white">${dateBadge}${events.join("")}</div>`;
+        const cellBg = isCurrentMonth ? "bg-white" : "bg-slate-50/70";
+        const eventWrapClass = isCurrentMonth ? "" : "opacity-60";
+
+        return `<div class="min-h-[110px] p-1.5 border-r border-b border-slate-200 ${cellBg}">${dateBadge}<div class="${eventWrapClass}">${events.join("")}</div></div>`;
+      };
+
+      let cells = "";
+
+      // 1) 이전 달 날짜 채우기
+      for (let i = firstDay - 1; i >= 0; i--) {
+        cells += makeCell(gcalYear, gcalMonth - 1, prevLastDate - i, false);
       }
+
+      // 2) 이번 달 날짜 채우기
+      for (let d = 1; d <= lastDate; d++) {
+        cells += makeCell(gcalYear, gcalMonth, d, true);
+      }
+
+      // 3) 다음 달 날짜 채우기 (마지막 주 토요일까지 맞춤)
+      const totalSoFar = firstDay + lastDate;
+      const remain = (7 - (totalSoFar % 7)) % 7;
+      for (let d = 1; d <= remain; d++) {
+        cells += makeCell(gcalYear, gcalMonth + 1, d, false);
+      }
+
       document.getElementById("gcal-grid").innerHTML = cells;
     }
 
